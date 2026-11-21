@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수업 안내 (강사용) · 디지털 연습장</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../assets/img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/design-settings.css">
+<link rel="stylesheet" href="../assets/css/common.css">
+<style>
+  body { background: var(--c-surface); }
+  .t-wrap { max-width: 1280px; margin: 0 auto; padding: var(--space-4); display: flex; flex-direction: column; gap: var(--space-5); }
+  .t-top { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+  .t-top h1 { flex: 1; font-size: var(--text-xl); font-weight: var(--weight-bold); }
+  .t-top .btn { font-size: var(--text-sm); }
+  .t-hero { display: grid; grid-template-columns: auto 1fr; gap: var(--space-5); align-items: center; background: var(--c-page); border: 3px solid var(--c-line); border-radius: var(--radius-lg); padding: var(--space-5); }
+  .t-qr { background: #fff; padding: 12px; border-radius: var(--radius-md); border: 2px solid var(--c-line); }
+  .t-qr svg { display: block; width: min(42vw, 380px); height: auto; }
+  .t-hero h2 { font-size: var(--text-xxl); font-weight: var(--weight-bold); line-height: 1.2; }
+  .t-url { font-size: var(--text-lg); font-weight: var(--weight-bold); color: var(--c-secondary); word-break: break-all; margin-top: var(--space-3); }
+  .t-hero p { font-size: var(--text-lg); margin-top: var(--space-2); }
+  .t-qrsel { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-3); }
+  .t-qrsel .btn[aria-pressed="true"] { background: var(--c-secondary); color: #fff; }
+  section h2 { font-size: var(--text-xl); font-weight: var(--weight-bold); margin-bottom: var(--space-3); border-left: 10px solid var(--c-primary); padding-left: var(--space-3); }
+  .t-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-3); counter-reset: s; }
+  .t-steps li { counter-increment: s; display: grid; grid-template-columns: 64px 1fr auto; gap: var(--space-3); align-items: center; background: var(--c-page); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); font-size: var(--text-lg); }
+  .t-steps li::before { content: counter(s); width: 56px; height: 56px; border-radius: 50%; background: var(--c-primary); color: #fff; font-weight: var(--weight-bold); display: grid; place-items: center; }
+  .t-steps b { display: block; }
+  .t-steps small { display: block; font-size: var(--text-md); color: var(--c-ink-soft); }
+  .t-steps .min { font-weight: var(--weight-bold); color: var(--c-secondary); white-space: nowrap; }
+  .t-missions { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--space-3); }
+  .t-m { border: 3px solid var(--c-line); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); }
+  .t-m .no { font-weight: var(--weight-bold); color: var(--c-primary-dark); }
+  .t-m .txt { font-size: var(--text-lg); font-weight: var(--weight-bold); margin: 4px 0 8px; line-height: 1.35; }
+  .t-m .pt { font-size: var(--text-md); color: var(--c-ink-soft); }
+  .t-m a { margin-top: var(--space-2); font-size: var(--text-sm); }
+  .t-tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--space-3); }
+  .t-tip { background: var(--c-page); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); font-size: var(--text-md); }
+  .t-tip b { display: block; font-size: var(--text-lg); margin-bottom: 4px; }
+  .t-warn { background: var(--c-gentle-bg); }
+  @media (max-width: 760px) { .t-hero { grid-template-columns: 1fr; text-align: center; } .t-qr { justify-self: center; } .t-qr svg { width: 70vw; } .t-qrsel { justify-content: center; } .t-steps li { grid-template-columns: 56px 1fr; } .t-steps .min { grid-column: 2; } }
+  @media print { .t-top .btn, .t-qrsel { display: none; } .t-wrap { padding: 0; } }
+</style>
+</head>
+<body>
+<div class="notice-strip">연습용이에요, 실제 주문이 되지 않아요 · 로그인 · 개인정보 입력 없음</div>
+<div class="t-wrap">
+  <div class="t-top">
+    <h1>🌞 디지털 연습장 · 수업 안내 <span style="font-size:var(--text-md);color:var(--c-ink-soft)">(강사용)</span></h1>
+    <button class="btn btn-plain" id="tFull">⛶ 전체 화면</button>
+    <button class="btn btn-plain" id="tCopy">🔗 주소 복사</button>
+    <button class="btn btn-plain" onclick="print()">🖨 인쇄</button>
+    <a class="btn btn-plain" href="../">첫 화면</a>
+  </div>
+
+  <div class="t-hero">
+    <div class="t-qr" id="tQr"></div>
+    <div>
+      <h2>휴대폰 카메라로<br>찍어 보세요</h2>
+      <p>또는 카카오톡으로 받은 링크를 누르세요. 설치할 것은 없어요.</p>
+      <div class="t-url" id="tUrl"></div>
+      <div class="t-qrsel" role="group" aria-label="QR 코드 주소 고르기">
+        <button class="btn btn-plain" data-q="home" aria-pressed="true">첫 화면</button>
+        <button class="btn btn-plain" data-q="practice">카페 연습 바로가기</button>
+        <button class="btn btn-plain" data-q="real">카페 실전 바로가기</button>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <h2>수업 진행 순서 (약 60분)</h2>
+    <ol class="t-steps">
+      <li><span><b>인사 · 오늘 목표</b><small>“오늘은 카페 키오스크로 커피를 주문해 봐요. 틀려도 괜찮아요, 실제 주문이 되지 않아요.”</small></span><span class="min">5분</span></li>
+      <li><span><b>사이트 열기</b><small>QR 코드를 찍거나 카톡 링크를 누릅니다. ‘🔊 소리 확인하기’로 소리가 나는지 함께 확인해요.</small></span><span class="min">10분</span></li>
+      <li><span><b>함께 연습 — 미션 1</b><small>‘연습하기’ → 미션 1. 화면을 프로젝터에 띄우고 한 단계씩 같이 눌러요. 반짝이는 곳을 누르면 돼요.</small></span><span class="min">15분</span></li>
+      <li><span><b>혼자 연습 — 미션 2 · 3</b><small>크기 고르기, 작은 ＋ 버튼, 추가 상품 권유 창을 연습해요. 강사는 돌아다니며 도와 드려요.</small></span><span class="min">15분</span></li>
+      <li><span><b>실전처럼 해 보기</b><small>‘실전처럼 해 보기’ → 미션 1 또는 4. 안내 없이 해 보고, 막히면 ‘도움말’을 눌러요. 시간 제한 경고도 나와요.</small></span><span class="min">10분</span></li>
+      <li><span><b>이야기 나누기</b><small>“어디가 제일 헷갈리셨어요?” 작은 버튼, 권유 창, 카드 빼는 때를 다시 짚어 드려요.</small></span><span class="min">5분</span></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>미션 목록</h2>
+    <div class="t-missions" id="tMissions"></div>
+  </section>
+
+  <section>
+    <h2>어르신들이 자주 헷갈리는 부분 (연습에 넣어 둠)</h2>
+    <div class="t-tips">
+      <div class="t-tip"><b>매장 / 포장</b>시작하자마자 묻습니다. 미션과 다르면 “괜찮아요, 다시 해 볼까요?” 창과 ‘되돌리기’가 나와요.</div>
+      <div class="t-tip"><b>작은 옵션 버튼</b>샷 추가 · 수량의 ＋/－ 버튼은 실제 기계처럼 일부러 작게 만들었어요.</div>
+      <div class="t-tip"><b>추가 상품 권유 창</b>첫 음료를 담으면 ‘마카롱 추가하기’ 창이 떠요. 큰 버튼이 ‘추가하기’, 작은 글씨가 ‘추가 안 함’이에요.</div>
+      <div class="t-tip"><b>포인트 적립 · 영수증</b>‘적립 안 함’, ‘출력 안 함’을 고르는 연습. 전화번호는 입력하지 않아요.</div>
+      <div class="t-tip"><b>시간 초과 경고</b>오래 가만히 있으면 “시간이 얼마 남지 않았어요” 창이 떠요. 실전 모드는 시간이 다 되면 처음 화면으로 돌아가요.</div>
+      <div class="t-tip"><b>카드 빼는 때</b>‘결제 중’에 카드를 빼려 하면 “아직 빼면 안 돼요”라고 알려 줘요.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>소리가 안 날 때</h2>
+    <div class="t-tips">
+      <div class="t-tip t-warn"><b>갤럭시 등 안드로이드 + 카카오톡</b>카카오톡 안의 브라우저는 음성 안내를 지원하지 않아요. 첫 화면의 ‘크롬으로 열기’ 버튼을 누르거나, 오른쪽 위/아래 ⋮ → ‘다른 브라우저로 열기’를 눌러 주세요.</div>
+      <div class="t-tip"><b>아이폰 + 카카오톡</b>대부분 소리가 나요. 안 나면 무음 스위치 · 볼륨을 확인하고, 그래도 안 되면 공유 버튼 → ‘Safari로 열기’.</div>
+      <div class="t-tip"><b>소리 없이도 할 수 있어요</b>모든 안내는 큰 글씨로도 나와요. 위쪽 ‘🔊 소리’ 버튼으로 켜고 끌 수 있어요.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>강사 참고</h2>
+    <div class="t-tips">
+      <div class="t-tip"><b>가상 매장</b>‘햇살카페’는 연습용 가상 매장입니다. 메뉴 · 가격 · 그림은 실제 브랜드와 관계없어요.</div>
+      <div class="t-tip"><b>개인정보 없음</b>로그인 · 이름 · 전화번호 · 결제 정보를 받지 않아요. 끝낸 미션 표시(✓)만 각 기기에 저장돼요.</div>
+      <div class="t-tip"><b>미션 바로 열기</b>주소 뒤에 <code>?mode=practice&amp;mission=m2</code> 처럼 붙이면 그 미션으로 바로 들어가요. (실전: <code>mode=real</code>)</div>
+    </div>
+  </section>
+</div>
+
+<script src="../assets/js/common/qr.js"></script>
+<script src="../practice/cafe/menu-data.js"></script>
+<script>
+(function () {
+  const base = new URL("../", location.href).href;
+  const targets = {
+    home: base,
+    practice: base + "practice/cafe/?mode=practice",
+    real: base + "practice/cafe/?mode=real",
+  };
+  let cur = "home";
+  function paint() {
+    const url = targets[cur];
+    document.getElementById("tQr").innerHTML = DPQR.svg(url, { size: 380 });
+    document.getElementById("tUrl").textContent = url.replace(/^https?:\/\//, "");
+    document.querySelectorAll("[data-q]").forEach(b => b.setAttribute("aria-pressed", b.dataset.q === cur));
+  }
+  document.querySelectorAll("[data-q]").forEach(b => b.onclick = () => { cur = b.dataset.q; paint(); });
+  paint();
+
+  document.getElementById("tCopy").onclick = async (e) => {
+    try { await navigator.clipboard.writeText(targets[cur]); e.target.textContent = "✔ 복사했어요"; }
+    catch (err) { prompt("이 주소를 복사하세요", targets[cur]); }
+    setTimeout(() => { e.target.textContent = "🔗 주소 복사"; }, 2000);
+  };
+  document.getElementById("tFull").onclick = () => {
+    const d = document.documentElement;
+    if (!document.fullscreenElement) (d.requestFullscreen || d.webkitRequestFullscreen || function () {}).call(d);
+    else (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  };
+
+  const box = document.getElementById("tMissions");
+  box.innerHTML = window.CAFE_DATA.missions.map((m, i) =>
+    '<div class="t-m"><div class="no">미션 ' + (i + 1) + " · " + "★".repeat(m.level) + "☆".repeat(3 - m.level) + "</div>" +
+    '<div class="txt">' + m.text + "</div>" +
+    '<div class="pt">연습 포인트: ' + m.short + "</div>" +
+    '<a class="btn btn-plain" href="../practice/cafe/?mode=practice&mission=' + m.id + '" target="_blank" rel="noopener">이 미션 열기 ↗</a></div>').join("");
+})();
+</script>
+</body>
+</html>
