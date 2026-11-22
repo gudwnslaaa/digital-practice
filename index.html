@@ -1,86 +1,168 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>디지털 연습장</title>
-<meta name="description" content="어르신을 위한 디지털 연습장 — 키오스크 주문을 실제처럼 연습해요. 설치 없이 바로 열려요.">
-<meta property="og:title" content="디지털 연습장">
-<meta property="og:description" content="카페 키오스크 주문을 실제처럼 연습해요. 실제 주문·결제는 되지 않아요.">
-<meta name="theme-color" content="#fde047">
-<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/css/design-settings.css">
-<link rel="stylesheet" href="assets/css/common.css">
+<meta name="description" content="키오스크·ATM·배달 앱을 설치 없이 미리 눌러 보는 어르신 디지털 연습 사이트">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%2317324d%22/%3E%3Ctext x=%2250%22 y=%2267%22 font-size=%2248%22 text-anchor=%22middle%22 fill=%22%23fff%22 font-weight=%22700%22%3E연%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/common.css">
+<style>
+  .brand-mark { width: 34px; height: 34px; border-radius: 9px; background: var(--primary); color: #fff; display: grid; place-items: center; font-size: 17px; font-weight: 700; flex: none; }
+  .topbar .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+  .topbar .brand h1 { margin: 0; }
+
+  .hero { max-width: 1180px; margin: 0 auto; padding: 40px 20px 12px; }
+  .hero h2 { font-size: 2.1rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.25; margin: 0 0 10px; }
+  .hero p { font-size: 1.15rem; margin: 0; color: var(--ink-soft); max-width: 36em; }
+  .how {
+    display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 24px 0 0; padding: 16px 0 0;
+    border-top: 1px solid var(--line); list-style: none; font-size: 1.05rem; font-weight: 600;
+  }
+  .how li { display: flex; align-items: center; gap: 10px; }
+  .how b {
+    width: 1.8rem; height: 1.8rem; border-radius: 50%; flex: none;
+    border: 1.5px solid var(--primary); color: var(--primary);
+    display: grid; place-items: center; font-size: 0.9rem; font-weight: 700;
+  }
+
+  .cards {
+    max-width: 1180px; margin: 0 auto; padding: 20px;
+    display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  }
+  .card {
+    background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-l);
+    padding: 22px; display: flex; flex-direction: column; gap: 12px;
+    box-shadow: var(--shadow);
+  }
+  .card-head { display: flex; gap: 14px; align-items: center; }
+  .card-icon {
+    width: 3.4rem; height: 3.4rem; flex: none; border-radius: 14px;
+    display: grid; place-items: center; background: var(--soft); color: var(--c);
+  }
+  .card-icon .ico { width: 1.7rem; height: 1.7rem; }
+  .card h3 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; margin: 0; line-height: 1.3; }
+  .card .place { font-size: 0.95rem; color: var(--ink-soft); margin: 2px 0 0; }
+  .card .sum { font-size: 1.05rem; margin: 0; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.92rem; color: var(--ink-soft); }
+  .meta span { padding: 3px 10px; border-radius: 999px; background: #f1f3f6; }
+  .meta .done { background: var(--ok-soft); color: var(--ok); font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
+  .meta .done .ico { width: 1em; height: 1em; stroke-width: 2.4; }
+  .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; padding-top: 4px; }
+  .go {
+    min-height: 60px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    font-size: 1.1rem; font-weight: 700; text-decoration: none; line-height: 1.25; padding: 6px;
+  }
+  .go.guided { background: var(--primary); color: #fff; }
+  .go.solo { border: 1.5px solid var(--line-strong); color: var(--ink); background: var(--paper); }
+  .go:hover { filter: brightness(1.06); }
+  .print-link {
+    min-height: var(--tap); display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
+    color: var(--ink-soft); font-size: 0.98rem; font-weight: 600;
+    text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-strong);
+  }
+
+  .teacher-box { max-width: 1180px; margin: 12px auto 48px; padding: 0 20px; }
+  .teacher-box section { border-top: 1px solid var(--line); padding: 24px 0 0; }
+  .teacher-box h2 { font-size: 1.25rem; font-weight: 700; margin: 0 0 6px; }
+  .teacher-box p { margin: 4px 0 14px; font-size: 1rem; color: var(--ink-soft); }
+  .teacher-box .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .teacher-box .tool { font-size: 1rem; }
+  .msg { font-weight: 600; color: var(--ok); margin-top: 8px; min-height: 1.5em; }
+  @media (max-width: 520px) {
+    .hero { padding-top: 24px; }
+    .hero h2 { font-size: 1.75rem; }
+    .card { padding: 18px; }
+  }
+</style>
 </head>
 <body>
-<div class="home">
-  <div class="notice-strip">연습용이에요, 실제 주문이 되지 않아요</div>
-  <main class="home-main" id="home">
-    <div class="home-title">
-      <span class="sun" aria-hidden="true">🌞</span>
-      <h1>디지털 연습장</h1>
-      <p>키오스크 주문을 천천히, 실제처럼 연습해 보세요.<br>틀려도 괜찮아요.</p>
-    </div>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">연</span><h1>디지털 연습장</h1></div>
+  <span class="tool-label">글씨</span>
+  <span class="tool-group" role="group" aria-label="글씨 크기">
+    <button type="button" class="tool" data-size-btn="0">보통</button>
+    <button type="button" class="tool" data-size-btn="1">크게</button>
+    <button type="button" class="tool" data-size-btn="2">아주 크게</button>
+  </span>
+  <button type="button" class="tool" data-voice-btn>소리 켜짐</button>
+</header>
 
-    <div class="home-buttons">
-      <button class="btn btn-primary btn-xl btn-block" data-go="practice">
-        <span>연습하기<span class="sub">안내를 보고 들으면서 해요</span></span>
-      </button>
-      <button class="btn btn-secondary btn-xl btn-block" data-go="real">
-        <span>실전처럼 해 보기<span class="sub">안내 없이 실제 기계처럼 해요</span></span>
-      </button>
-    </div>
-
-    <div class="sound-check" id="soundCheck">
-      <button class="btn btn-plain" id="soundTest">🔊 소리 확인하기</button>
-      <p class="sound-msg" id="soundMsg">버튼을 누르면 “소리가 잘 들리시나요?” 하고 말해요.</p>
-    </div>
-
-    <div class="home-teacher">
-      <a class="btn btn-plain" href="teacher/">수업 안내 (강사용)</a>
-    </div>
-  </main>
+<div class="hero">
+  <h2>오늘은 무엇을 연습할까요?</h2>
+  <p>가게와 은행 기계를 미리 눌러 보는 곳이에요. 틀려도 괜찮고, 몇 번이든 다시 할 수 있어요.</p>
+  <ol class="how">
+    <li><b>1</b>연습을 하나 골라요</li>
+    <li><b>2</b>‘따라 하기’로 알려 주는 곳을 눌러요</li>
+    <li><b>3</b>익숙해지면 ‘혼자 해보기’</li>
+  </ol>
 </div>
 
-<script src="assets/js/practices.js"></script>
-<script src="assets/js/common/speech.js"></script>
+<main class="cards" id="cards"></main>
+
+<div class="teacher-box">
+  <section>
+    <h2>강사님께</h2>
+    <p>연습마다 A4 한 장짜리 단계 설명을 인쇄할 수 있어요. 완료 기록은 이 기기(브라우저)에만 저장돼요.</p>
+    <div class="row">
+      <a class="tool" href="print.html?id=all"><i data-ico="print"></i>모든 연습 설명 한 번에 인쇄</a>
+      <button type="button" class="tool" id="clear">이 기기의 완료 기록 지우기</button>
+    </div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+  </section>
+</div>
+
+<script src="js/engine.js"></script>
+<script src="js/practices/cafe.js"></script>
+<script src="js/practices/fastfood.js"></script>
+<script src="js/practices/train.js"></script>
+<script src="js/practices/hospital.js"></script>
+<script src="js/practices/atm.js"></script>
+<script src="js/practices/delivery.js"></script>
+<script src="js/practices/cinema.js"></script>
+<script src="js/practices/civil.js"></script>
 <script>
 (function () {
-  const list = (window.DP_PRACTICES || []).filter(p => p.ready);
-  const main = document.getElementById("home");
-
-  function go(mode) {
-    if (list.length === 1) { location.href = list[0].path + "?mode=" + mode; return; }
-    // 연습이 여러 개가 되면: 무엇을 연습할지 고르기
-    main.innerHTML = '<div class="home-title"><h1 style="font-size:var(--text-xl)">무엇을 연습할까요?</h1></div>' +
-      '<div class="home-buttons">' + list.map(p =>
-        '<a class="btn btn-plain btn-xl btn-block" href="' + p.path + '?mode=' + mode + '"><span>' + p.icon + ' ' + p.title +
-        '<span class="sub">' + (p.desc || "") + '</span></span></a>').join("") +
-      '<a class="btn btn-plain btn-lg btn-block" href="./">처음으로</a></div>';
-  }
-  document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
-
-  const msg = document.getElementById("soundMsg");
-  document.getElementById("soundTest").addEventListener("click", () => {
-    msg.className = "sound-msg"; msg.textContent = "말하는 중이에요…";
-    DPSpeech.test("안녕하세요. 소리가 잘 들리시나요?", (ok) => {
-      const adv = DPSpeech.fallbackAdvice();
-      if (ok) {
-        msg.textContent = "소리가 나오면 준비 끝이에요. 안 들리면 볼륨을 키워 주세요.";
-      } else {
-        msg.className = "sound-msg warn";
-        msg.innerHTML = adv.text + (adv.external
-          ? '<br><a class="btn btn-secondary" style="margin-top:10px" href="' + DPSpeech.externalUrl(location.href) + '">크롬으로 열기</a>' : "");
+  DP.paintIcons(document);
+  DP.bindSettingButtons(document);
+  const esc = DP.ui.esc;
+  function draw() {
+    const rec = DP.records();
+    document.getElementById('cards').innerHTML = DP.practices.map(function (p) {
+      const r = rec[p.id];
+      const t = p.theme || {};
+      let status = '<span>아직 안 해 봤어요</span>';
+      if (r) {
+        const parts = [];
+        if (r.guided) parts.push('따라 하기 ' + r.guided + '번');
+        if (r.solo) parts.push('혼자 해보기 ' + r.solo + '번');
+        status = '<span class="done">' + DP.icon('check') + parts.join(', ') + ' 끝냄</span>' +
+          (r.best ? '<span>혼자 가장 빨리 ' + (r.best >= 60 ? Math.floor(r.best / 60) + '분 ' : '') + (r.best % 60) + '초</span>' : '');
       }
-    });
-  });
-
-  // 안드로이드 카카오톡이면 처음부터 안내
-  if (DPSpeech.env.isKakao && DPSpeech.env.isAndroid && !DPSpeech.supported) {
-    const adv = DPSpeech.fallbackAdvice();
-    msg.className = "sound-msg warn";
-    msg.innerHTML = adv.text + '<br><a class="btn btn-secondary" style="margin-top:10px" href="' + DPSpeech.externalUrl(location.href) + '">크롬으로 열기</a>';
+      const url = 'practice.html?id=' + encodeURIComponent(p.id);
+      return '<article class="card" style="--c:' + esc(t.brand || '#17324d') + ';--soft:' + esc(t.soft || '#eef2f6') + '">' +
+        '<div class="card-head"><span class="card-icon">' + DP.icon(p.id) + '</span><div>' +
+        '<h3>' + esc(p.title) + '</h3><p class="place">' + esc(p.place) + '(가상) · ' + p.steps.length + '단계 · ' + esc(p.level || '') + '</p></div></div>' +
+        '<p class="sum">' + esc(p.summary) + '</p>' +
+        '<div class="meta">' + status + '</div>' +
+        '<div class="card-actions">' +
+        '<a class="go guided" href="' + url + '&mode=guided">따라 하기</a>' +
+        '<a class="go solo" href="' + url + '&mode=solo">혼자 해보기</a></div>' +
+        '<a class="print-link" href="print.html?id=' + encodeURIComponent(p.id) + '">' + DP.icon('print') + '인쇄용 단계 설명</a>' +
+        '</article>';
+    }).join('');
   }
+  draw();
+  document.getElementById('clear').addEventListener('click', function () {
+    if (window.confirm('이 기기에 저장된 모든 연습 완료 기록을 지울까요? 지우면 되돌릴 수 없어요.')) {
+      DP.clearRecords();
+      draw();
+      document.getElementById('msg').textContent = '완료 기록을 지웠어요.';
+    }
+  });
+  // 다른 탭에서 연습을 끝내고 돌아오면 기록을 새로 그림
+  window.addEventListener('pageshow', draw);
 })();
 </script>
 </body>

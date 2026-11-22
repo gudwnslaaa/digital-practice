@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>단계 설명 인쇄 — 디지털 연습장</title>
+<link rel="icon" href="data:,">
+<style>
+  @page { size: A4 portrait; margin: 12mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: #d9e1e9; color: #000;
+    font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    word-break: keep-all; overflow-wrap: anywhere;
+  }
+  .bar {
+    position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 2px solid #c3d0dd;
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 16px;
+  }
+  .bar a, .bar button {
+    min-height: 56px; padding: 0 16px; border: 2px solid #1b2a41; border-radius: 10px;
+    background: #fff; color: #1b2a41; font: inherit; font-weight: 800; font-size: 18px;
+    display: inline-flex; align-items: center; text-decoration: none; cursor: pointer;
+  }
+  .bar button.main { background: #1b2a41; color: #fff; }
+  .bar p { margin: 0 0 0 auto; font-size: 16px; color: #3b4960; }
+  /* A4 한 장 (210×297mm, 여백 12mm → 186×273mm) */
+  .page {
+    width: 186mm; height: 273mm; overflow: hidden;
+    margin: 16px auto; padding: 0; background: #fff;
+    box-shadow: 0 0 0 12mm #fff, 0 4px 30px 12mm rgba(0,0,0,.18);
+    font-size: 15pt; line-height: 1.38;
+    display: flex; flex-direction: column;
+  }
+  @media screen and (max-width: 760px) {
+    .page { width: auto; height: auto; overflow: visible; margin: 12px; padding: 12px; box-shadow: none; }
+  }
+  .head { display: flex; align-items: center; gap: 4mm; border-bottom: 1mm solid #000; padding-bottom: 2.5mm; }
+  .head .em { width: 2.4em; height: 2.4em; border: 0.5mm solid #000; border-radius: 3mm; display: grid; place-items: center; flex: none; }
+  .head .em .ico { width: 1.4em; height: 1.4em; fill: none; stroke: #000; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .head h1 { font-size: 1.65em; margin: 0; line-height: 1.2; }
+  .head p { margin: 1mm 0 0; font-size: 0.85em; }
+  .goal { margin: 3mm 0 2mm; font-weight: 800; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 0.4mm solid #000; padding: 1.4mm 2.4mm; vertical-align: top; text-align: left; }
+  th { background: #eee; font-size: 0.85em; }
+  th { white-space: nowrap; }
+  td.n { width: 2.8em; text-align: center; font-weight: 900; font-size: 1.1em; }
+  td.screen { width: 48%; }
+  td.do { font-weight: 800; }
+  .tips { margin-top: 3mm; border: 0.6mm dashed #000; border-radius: 3mm; padding: 2mm 4mm; }
+  .tips h2 { font-size: 1em; margin: 0 0 1mm; }
+  .tips ul { margin: 0; padding-left: 1.2em; }
+  .foot { margin-top: auto; padding-top: 2mm; font-size: 0.7em; display: flex; justify-content: space-between; gap: 4mm; }
+  /* 글씨 맞추기를 잴 때는 휴대폰에서도 A4 크기로 잰다 */
+  body.measure .page { width: 186mm !important; height: 273mm !important; overflow: hidden !important; padding: 0 !important; margin: 0 auto !important; }
+  @media print {
+    body { background: #fff; }
+    .bar { display: none; }
+    .page { margin: 0; box-shadow: none; break-after: page; }
+    .page:last-child { break-after: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="index.html">← 연습 고르기</a>
+  <button type="button" class="main" onclick="window.print()">인쇄하기</button>
+  <p>A4 세로 한 장에 맞춰져 있어요. 인쇄 창에서 ‘배율: 기본값’으로 두세요.</p>
+</div>
+<div id="pages"></div>
+
+<script src="js/engine.js"></script>
+<script src="js/practices/cafe.js"></script>
+<script src="js/practices/fastfood.js"></script>
+<script src="js/practices/train.js"></script>
+<script src="js/practices/hospital.js"></script>
+<script src="js/practices/atm.js"></script>
+<script src="js/practices/delivery.js"></script>
+<script src="js/practices/cinema.js"></script>
+<script src="js/practices/civil.js"></script>
+<script>
+(function () {
+  const esc = DP.ui.esc;
+  const id = new URLSearchParams(location.search).get('id') || 'all';
+  const list = id === 'all' ? DP.practices : DP.practices.filter(function (p) { return p.id === id; });
+  if (!list.length) { location.replace('index.html'); return; }
+  let url = '';
+  try { url = location.href.replace(/print\.html.*$/, ''); } catch (e) { url = ''; }
+  document.title = (id === 'all' ? '모든 연습' : list[0].title) + ' 단계 설명 — 디지털 연습장';
+
+  function strip(html) { return String(html).replace(/<[^>]+>/g, ''); }
+  document.getElementById('pages').innerHTML = list.map(function (p) {
+    const rows = p.steps.map(function (s, i) {
+      const pr = s.print || [strip(typeof s.say === 'function' ? '' : s.say), ''];
+      return '<tr><td class="n">' + (i + 1) + '</td><td class="screen">' + esc(pr[0]) + '</td><td class="do">' + esc(pr[1]) + '</td></tr>';
+    }).join('');
+    const tips = (p.tips || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+    return '<section class="page">' +
+      '<div class="head"><span class="em" aria-hidden="true">' + DP.icon(p.id) + '</span><div><h1>' + esc(p.title) + ' 연습</h1>' +
+      '<p>가상 이름: ' + esc(p.place) + ' · ' + p.steps.length + '단계 · 모든 화면은 연습용이에요</p></div></div>' +
+      '<p class="goal">오늘의 목표: ' + esc(p.summary) + '</p>' +
+      '<table><thead><tr><th>순서</th><th>화면에 보이는 것</th><th>할 일 (누를 곳)</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      (tips ? '<div class="tips"><h2>알아 두면 좋아요</h2><ul>' + tips + '</ul></div>' : '') +
+      '<div class="foot"><span>디지털 연습장 · 따라 하기(힌트 있음) → 혼자 해보기(힌트 없음) 순서로 연습하세요.</span><span>' + esc(url) + '</span></div>' +
+      '</section>';
+  }).join('');
+
+  // 내용이 A4 한 장을 넘으면 글씨를 조금씩 줄인다 (최소 12pt)
+  function fit(keep) {
+    document.body.classList.add('measure');
+    document.querySelectorAll('.page').forEach(function (page) {
+      let pt = 15;
+      page.style.fontSize = pt + 'pt';
+      while (page.scrollHeight > page.clientHeight + 1 && pt > 12) {
+        pt -= 0.5;
+        page.style.fontSize = pt + 'pt';
+      }
+      page.dataset.pt = pt;
+    });
+    if (!keep) document.body.classList.remove('measure');
+  }
+  fit(window.matchMedia('(min-width: 761px)').matches);
+  window.addEventListener('beforeprint', function () { fit(true); });
+  window.addEventListener('afterprint', function () { if (!window.matchMedia('(min-width: 761px)').matches) document.body.classList.remove('measure'); });
+})();
+</script>
+</body>
+</html>
