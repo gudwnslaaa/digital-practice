@@ -35,3 +35,8 @@
 ## 새 연습 추가
 `js/practices/` 에 파일 하나를 만들고 `DP.register({...})` (형식은 engine.js 맨 위 설명: missions, check, steps 의 choose/ask/skip 등).
 네 HTML 파일(index·practice·print·teacher)에 `<script>` 한 줄씩, `sw.js` 의 FILES 에 한 줄 추가하고 VERSION 을 바꾼다.
+
+## 고친 뒤 다시 올릴 때
+HTML 네 개의 `?v=20261128` 숫자와 `sw.js` 의 VERSION 을 새 날짜로 바꾼다. 그래야 전에 열어 본 휴대폰이 옛 파일과 새 파일을 섞어 쓰지 않는다.
+
+
