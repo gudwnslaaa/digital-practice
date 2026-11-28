@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>연습 — 디지털 연습장</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%2317324d%22/%3E%3Ctext x=%2250%22 y=%2267%22 font-size=%2248%22 text-anchor=%22middle%22 fill=%22%23fff%22 font-weight=%22700%22%3E연%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/design-settings.css?v=20261129">
+<link rel="stylesheet" href="css/design-settings.css?v=20261130">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17324d">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="css/common.css?v=20261129">
+<link rel="stylesheet" href="css/common.css?v=20261130">
 </head>
 <body>
 <header class="topbar">
@@ -39,6 +39,11 @@
       <button type="button" class="tool" id="repeat" aria-label="안내 다시 듣기"><i data-ico="replay"></i><span class="lbl">안내 다시 듣기</span></button>
       <button type="button" class="tool" id="undo" hidden><i data-ico="undo"></i><span class="lbl">되돌리기</span></button>
       <button type="button" class="tool" id="hint-btn" hidden><i data-ico="hint"></i><span class="lbl">힌트 보기</span></button>
+    </div>
+    <div class="demo-box" id="demo-box" hidden>
+      <span class="demo-label">강사 시연</span>
+      <button type="button" class="tool" id="demo-prev"><i data-ico="back"></i>이전 단계</button>
+      <button type="button" class="tool primary" id="demo-next">다음 단계<i data-ico="guided"></i></button>
     </div>
   </section>
 
@@ -80,6 +85,7 @@
     <p id="done-msg"></p>
     <div class="diffs" id="done-diffs"></div>
     <div class="stats" id="done-stats"></div>
+    <p class="done-stamp" id="done-stamp"></p>
     <button type="button" class="btn-main" id="done-again"><i data-ico="restart"></i>한 번 더 하기</button>
     <a class="btn-main other" id="done-other" href="index.html" hidden><i data-ico="swap"></i>다른 기계로도 해 볼까요?</a>
     <button type="button" class="btn-sub" id="done-solo">혼자 해보기로 도전</button>
@@ -87,19 +93,19 @@
   </div>
 </div>
 
-<script src="js/engine.js?v=20261129"></script>
-<script src="js/practices/cafe.js?v=20261129"></script>
-<script src="js/practices/cafe-b.js?v=20261129"></script>
-<script src="js/practices/fastfood.js?v=20261129"></script>
-<script src="js/practices/fastfood-b.js?v=20261129"></script>
-<script src="js/practices/train.js?v=20261129"></script>
-<script src="js/practices/train-b.js?v=20261129"></script>
-<script src="js/practices/hospital.js?v=20261129"></script>
-<script src="js/practices/atm.js?v=20261129"></script>
-<script src="js/practices/delivery.js?v=20261129"></script>
-<script src="js/practices/cinema.js?v=20261129"></script>
-<script src="js/practices/civil.js?v=20261129"></script>
-<script src="js/practices/smishing.js?v=20261129"></script>
+<script src="js/engine.js?v=20261130"></script>
+<script src="js/practices/cafe.js?v=20261130"></script>
+<script src="js/practices/cafe-b.js?v=20261130"></script>
+<script src="js/practices/fastfood.js?v=20261130"></script>
+<script src="js/practices/fastfood-b.js?v=20261130"></script>
+<script src="js/practices/train.js?v=20261130"></script>
+<script src="js/practices/train-b.js?v=20261130"></script>
+<script src="js/practices/hospital.js?v=20261130"></script>
+<script src="js/practices/atm.js?v=20261130"></script>
+<script src="js/practices/delivery.js?v=20261130"></script>
+<script src="js/practices/cinema.js?v=20261130"></script>
+<script src="js/practices/civil.js?v=20261130"></script>
+<script src="js/practices/smishing.js?v=20261130"></script>
 <script>DP.mountPractice();</script>
 </body>
 </html>

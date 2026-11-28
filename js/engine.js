@@ -350,6 +350,7 @@
   let finished = false;
   let showHintOnce = false;
   let doneTimer = 0;
+  let demoHist = [], demoSnap = null; // 강사 시연용 '이전 단계'
   let undoSnap = null;   // 따라 하기에서 다른 것을 골라 화면이 바뀌었을 때, 돌아갈 상태
   let noRecord = false;  // 자동 점검 때는 기록하지 않음
   let els = {};
@@ -377,6 +378,7 @@
     state = P.init();
     state.m = clone(mission());
     stepIndex = 0; wrongInStep = 0; wrongTotal = 0; finished = false; showHintOnce = false; undoSnap = null;
+    demoHist = []; demoSnap = null;
     skipAhead();
     startedAt = Date.now();
     document.title = P.title + ' 연습 — 디지털 연습장';
@@ -411,8 +413,11 @@
     const s = currentStep();
     if (!s) return;
     const say = resolve(mode === 'solo' && s.ask ? s.ask : s.say);
-    els.count.textContent = (stepIndex + 1) + ' / ' + (stepIndex + stepsLeft()) + ' 단계';
-    els.bar.style.width = Math.round(stepIndex / (stepIndex + stepsLeft()) * 100) + '%';
+    // 건너뛰는 단계(미션에 없는 것)는 세지 않는다
+    let before = 0;
+    for (let i = 0; i < stepIndex; i++) if (!(P.steps[i].skip && P.steps[i].skip(state))) before++;
+    els.count.textContent = (before + 1) + ' / ' + (before + stepsLeft()) + ' 단계';
+    els.bar.style.width = Math.round(before / (before + stepsLeft()) * 100) + '%';
     els.say.innerHTML = say;
     els.sub.className = 'say-sub';
     els.sub.innerHTML = '';
@@ -430,6 +435,10 @@
     els.hintBtn.hidden = !(mode === 'solo' && wrongInStep >= 3);
     els.undo.hidden = !undoSnap;
     els.undo.classList.toggle('attention', !!undoSnap);
+    if (els.demoBox) {
+      els.demoBox.hidden = !(demo && mode === 'guided');
+      els.demoPrev.disabled = !demoHist.length;
+    }
     positionHint(true);
     if (speakIt) speak(say);
   }
@@ -500,11 +509,13 @@
   function shake(el) { if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); } }
 
   function proceed(s, name) {
+    if (!demoSnap) demoSnap = { state: clone(state), step: stepIndex };
     const sayBefore = resolve(mode === 'solo' && s.ask ? s.ask : s.say);
     if (s.apply) s.apply(name, state);
     if (s.choose && s.set) s.set(name, state);
     const doneNow = s.done ? s.done(state) : true;
     if (doneNow) {
+      if (demoSnap) { demoHist.push(demoSnap); demoSnap = null; }
       stepIndex++; wrongInStep = 0; showHintOnce = false;
       skipAhead();
       render();
@@ -588,6 +599,21 @@
     speak(msg);
   }
 
+  // 강사 시연: 단계 앞뒤로 넘기기 (?demo=1, 따라 하기에서만)
+  const demo = query.get('demo') === '1';
+  function demoNext() {
+    if (finished || undoSnap || warnOn) return;
+    const t = currentTarget();
+    if (t) proceed(currentStep(), t);
+  }
+  function demoPrev() {
+    if (finished || !demoHist.length) return;
+    const h = demoHist.pop();
+    state = h.state; stepIndex = h.step; undoSnap = null; demoSnap = null;
+    resetTimer();
+    render(); showStep(true);
+  }
+
   // 혼자 해보기: 미션과 다른 곳 찾기
   function missionDiffs() {
     const m = state.m;
@@ -644,6 +670,13 @@
       els.doneOther.hidden = !(mode === 'solo' && other);
       if (other) els.doneOther.href = 'practice.html?id=' + encodeURIComponent(other.id) + '&mode=solo&mission=' + encodeURIComponent(mission().id);
       if (other && mode === 'solo') els.doneMsg.textContent += ' 버튼 자리가 다른 기계(' + other.place + ')로도 같은 미션을 해 볼까요?';
+    }
+    if (els.doneStamp) {
+      const got = practices.filter(function (x) { return !x.variantOf; }).filter(function (x) {
+        const all = records();
+        return [x].concat(practices.filter(function (v) { return v.variantOf === x.id; })).some(function (y) { const r = all[y.id]; return r && (r.guided || r.solo); });
+      }).length;
+      els.doneStamp.textContent = noRecord ? '' : '도장판에 도장 ' + got + '개를 모았어요';
     }
     doneTimer = setTimeout(function () {
       els.done.hidden = false;
@@ -736,6 +769,10 @@
       doneAgain: document.getElementById('done-again'),
       doneSolo: document.getElementById('done-solo'),
       doneOther: document.getElementById('done-other'),
+      doneStamp: document.getElementById('done-stamp'),
+      demoBox: document.getElementById('demo-box'),
+      demoPrev: document.getElementById('demo-prev'),
+      demoNext: document.getElementById('demo-next'),
       ring: document.createElement('div'),
       tag: document.createElement('div'),
       warn: document.createElement('div'),
@@ -789,6 +826,8 @@
     document.getElementById('restart').addEventListener('click', function () { start(P.id, mode, missionIndex); });
     document.getElementById('repeat').addEventListener('click', function () { if (!finished) speak(els.say.innerHTML + ' ' + els.sub.textContent); });
     els.undo.addEventListener('click', undo);
+    if (els.demoPrev) els.demoPrev.addEventListener('click', demoPrev);
+    if (els.demoNext) els.demoNext.addEventListener('click', demoNext);
     els.hintBtn.addEventListener('click', function () {
       showHintOnce = true; els.hintBtn.hidden = true;
       els.sub.className = 'say-sub soft'; els.sub.innerHTML = '노란 테두리가 있는 곳을 눌러 보세요.';

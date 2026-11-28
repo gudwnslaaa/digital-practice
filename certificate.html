@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수료증 만들기 — 디지털 연습장</title>
+<link rel="icon" href="data:,">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  @page { size: A4 landscape; margin: 10mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: #d9e1e9; color: #121a24;
+    font-family: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    word-break: keep-all;
+  }
+  .bar { position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 2px solid #c3d0dd; padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .bar a, .bar button { min-height: 56px; padding: 0 16px; border: 2px solid #17324d; border-radius: 10px; background: #fff; color: #17324d; font: inherit; font-weight: 700; font-size: 18px; display: inline-flex; align-items: center; text-decoration: none; cursor: pointer; }
+  .bar button.main { background: #17324d; color: #fff; }
+  .bar label { font-size: 18px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .bar input { min-height: 56px; font: inherit; font-size: 20px; padding: 0 12px; border: 2px solid #b9c2cc; border-radius: 10px; width: 10em; }
+  .bar p { margin: 0; flex-basis: 100%; font-size: 16px; color: #4b5563; }
+  .paper {
+    width: 277mm; height: 190mm; margin: 20px auto; background: #fffdf7; position: relative;
+    box-shadow: 0 4px 30px rgba(0,0,0,.18); padding: 14mm 18mm; display: flex; flex-direction: column; align-items: center; text-align: center;
+  }
+  .paper::before { content: ""; position: absolute; inset: 6mm; border: 1.2mm double #17324d; pointer-events: none; }
+  .paper h1 { font-size: 38pt; letter-spacing: 0.5em; margin: 4mm 0 2mm; padding-left: 0.5em; color: #17324d; }
+  .paper .sub { font-size: 14pt; color: #4b5563; margin: 0; }
+  .paper .name { font-size: 30pt; font-weight: 800; margin: 10mm 0 6mm; border-bottom: 0.6mm solid #121a24; min-width: 90mm; padding: 0 8mm 2mm; }
+  .paper .body { font-size: 16pt; line-height: 1.7; margin: 0; max-width: 220mm; }
+  .paper .list { display: flex; flex-wrap: wrap; justify-content: center; gap: 3mm 4mm; margin: 6mm 0 0; padding: 0; list-style: none; font-size: 13pt; }
+  .paper .list li { border: 0.4mm solid #1f6b47; color: #1f6b47; border-radius: 99px; padding: 1mm 4mm; font-weight: 700; }
+  .paper .date { margin-top: auto; font-size: 15pt; }
+  .paper .org { font-size: 18pt; font-weight: 800; margin-top: 3mm; }
+  .seal { position: absolute; right: 26mm; bottom: 18mm; width: 26mm; height: 26mm; border: 1mm solid #b3261e; color: #b3261e; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 11pt; line-height: 1.2; transform: rotate(-10deg); }
+  @media screen and (max-width: 1100px) {
+    .paper { width: auto; height: auto; min-height: 140mm; margin: 12px; padding: 24px 16px 60px; }
+    .paper h1 { font-size: 28pt; }
+    .seal { right: 16px; bottom: 12px; }
+  }
+  @media print {
+    body { background: #fff; }
+    .bar { display: none; }
+    .paper { margin: 0; box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="index.html">← 연습 고르기</a>
+  <label>이름 <input id="who" type="text" maxlength="12" autocomplete="off" placeholder="이름 적기"></label>
+  <label>기관 <input id="org" type="text" maxlength="20" autocomplete="off" placeholder="예: ○○복지관"></label>
+  <button type="button" class="main" onclick="window.print()">인쇄하기</button>
+  <p>이름과 기관은 이 화면에만 보이고 어디에도 저장되지 않아요. 끝낸 연습은 이 기기의 도장판에서 가져와요. A4 가로로 인쇄돼요.</p>
+</div>
+
+<div class="paper">
+  <p class="sub">디지털 연습장</p>
+  <h1>수료증</h1>
+  <div class="name" id="name-out">　</div>
+  <p class="body" id="body-out"></p>
+  <ul class="list" id="list-out"></ul>
+  <p class="date" id="date-out"></p>
+  <p class="org" id="org-out"></p>
+  <div class="seal" aria-hidden="true">참<br>잘했어요</div>
+</div>
+
+<script src="js/engine.js?v=20261130"></script>
+<script src="js/practices/cafe.js?v=20261130"></script>
+<script src="js/practices/cafe-b.js?v=20261130"></script>
+<script src="js/practices/fastfood.js?v=20261130"></script>
+<script src="js/practices/fastfood-b.js?v=20261130"></script>
+<script src="js/practices/train.js?v=20261130"></script>
+<script src="js/practices/train-b.js?v=20261130"></script>
+<script src="js/practices/hospital.js?v=20261130"></script>
+<script src="js/practices/atm.js?v=20261130"></script>
+<script src="js/practices/delivery.js?v=20261130"></script>
+<script src="js/practices/cinema.js?v=20261130"></script>
+<script src="js/practices/civil.js?v=20261130"></script>
+<script src="js/practices/smishing.js?v=20261130"></script>
+<script>
+(function () {
+  const rec = DP.records();
+  function done(id) { const r = rec[id]; return r && (r.guided || r.solo); }
+  const finished = DP.practices.filter(function (p) { return !p.variantOf; }).filter(function (p) {
+    return done(p.id) || DP.practices.some(function (v) { return v.variantOf === p.id && done(v.id); });
+  });
+  const d = new Date();
+  document.getElementById('date-out').textContent = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  const list = document.getElementById('list-out');
+  if (finished.length) {
+    document.getElementById('body-out').textContent = '위 분은 디지털 연습장에서 아래 ' + finished.length + '가지 연습을 끝까지 해내셨기에 이 수료증을 드립니다.';
+    list.innerHTML = finished.map(function (p) { return '<li>' + DP.ui.esc(p.title) + '</li>'; }).join('');
+  } else {
+    document.getElementById('body-out').textContent = '위 분은 디지털 연습장 수업에 참여해 키오스크와 휴대폰 사용을 열심히 연습하셨기에 이 수료증을 드립니다.';
+  }
+  function paint() {
+    document.getElementById('name-out').textContent = document.getElementById('who').value.trim() || '　';
+    document.getElementById('org-out').textContent = document.getElementById('org').value.trim();
+  }
+  document.getElementById('who').addEventListener('input', paint);
+  document.getElementById('org').addEventListener('input', paint);
+})();
+</script>
+</body>
+</html>

@@ -6,11 +6,11 @@
 <title>디지털 연습장</title>
 <meta name="description" content="키오스크·ATM·배달 앱을 설치 없이 미리 눌러 보는 어르신 디지털 연습 사이트">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%2317324d%22/%3E%3Ctext x=%2250%22 y=%2267%22 font-size=%2248%22 text-anchor=%22middle%22 fill=%22%23fff%22 font-weight=%22700%22%3E연%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/design-settings.css?v=20261129">
+<link rel="stylesheet" href="css/design-settings.css?v=20261130">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17324d">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="css/common.css?v=20261129">
+<link rel="stylesheet" href="css/common.css?v=20261130">
 <style>
   .brand-mark { width: 34px; height: 34px; border-radius: 9px; background: var(--primary); color: #fff; display: grid; place-items: center; font-size: 17px; font-weight: 700; flex: none; }
   .topbar .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
@@ -55,6 +55,23 @@
   .meta .done .ico { width: 1em; height: 1em; stroke-width: 2.4; }
   .machine { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .machine .tool { font-size: .95rem; padding: 0 8px; }
+  .group { max-width: 1180px; margin: 0 auto; padding: 18px 20px 0; }
+  .group h2 { font-size: 1.35rem; font-weight: 700; margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .group h2 small { font-size: 0.95rem; font-weight: 500; color: var(--ink-soft); }
+  .group .cards { padding: 12px 0 8px; }
+  .card.first { border: 2px solid var(--primary); }
+  .first-chip { display: inline-block; font-size: 0.9rem; font-weight: 700; color: #fff; background: var(--primary); padding: 3px 12px; border-radius: 999px; align-self: flex-start; }
+  .stamps { max-width: 1180px; margin: 18px auto 0; padding: 0 20px; }
+  .stamps-box { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 18px 20px; box-shadow: var(--shadow); }
+  .stamps-box h2 { font-size: 1.2rem; margin: 0 0 4px; }
+  .stamps-box p { margin: 0 0 12px; color: var(--ink-soft); }
+  .stamp-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+  .stamp { width: 4.4rem; text-align: center; font-size: 0.8rem; line-height: 1.25; color: var(--ink-soft); }
+  .stamp i { display: grid; place-items: center; width: 3.2rem; height: 3.2rem; margin: 0 auto 4px; border-radius: 50%; border: 2px dashed var(--line-strong); }
+  .stamp i .ico { width: 1.5rem; height: 1.5rem; opacity: .35; }
+  .stamp.on { color: var(--ok); font-weight: 700; }
+  .stamp.on i { border: 3px solid var(--ok); background: var(--ok-soft); transform: rotate(-8deg); }
+  .stamp.on i .ico { opacity: 1; color: var(--ok); }
   .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; padding-top: 4px; }
   .go {
     min-height: 60px; border-radius: 12px;
@@ -113,7 +130,14 @@
   <p class="sound-result" id="sound-result" aria-live="polite" hidden></p>
 </div>
 
-<main class="cards" id="cards"></main>
+<div class="stamps"><div class="stamps-box">
+  <h2>내 도장판</h2>
+  <p id="stamp-text">연습을 하나 끝낼 때마다 도장이 찍혀요. (이 기기에만 저장돼요)</p>
+  <div class="stamp-row" id="stamp-row"></div>
+  <a class="tool" href="certificate.html"><i data-ico="print"></i>수료증 만들기 (인쇄)</a>
+</div></div>
+
+<main id="cards"></main>
 
 <div class="teacher-box">
   <section>
@@ -128,19 +152,19 @@
   </section>
 </div>
 
-<script src="js/engine.js?v=20261129"></script>
-<script src="js/practices/cafe.js?v=20261129"></script>
-<script src="js/practices/cafe-b.js?v=20261129"></script>
-<script src="js/practices/fastfood.js?v=20261129"></script>
-<script src="js/practices/fastfood-b.js?v=20261129"></script>
-<script src="js/practices/train.js?v=20261129"></script>
-<script src="js/practices/train-b.js?v=20261129"></script>
-<script src="js/practices/hospital.js?v=20261129"></script>
-<script src="js/practices/atm.js?v=20261129"></script>
-<script src="js/practices/delivery.js?v=20261129"></script>
-<script src="js/practices/cinema.js?v=20261129"></script>
-<script src="js/practices/civil.js?v=20261129"></script>
-<script src="js/practices/smishing.js?v=20261129"></script>
+<script src="js/engine.js?v=20261130"></script>
+<script src="js/practices/cafe.js?v=20261130"></script>
+<script src="js/practices/cafe-b.js?v=20261130"></script>
+<script src="js/practices/fastfood.js?v=20261130"></script>
+<script src="js/practices/fastfood-b.js?v=20261130"></script>
+<script src="js/practices/train.js?v=20261130"></script>
+<script src="js/practices/train-b.js?v=20261130"></script>
+<script src="js/practices/hospital.js?v=20261130"></script>
+<script src="js/practices/atm.js?v=20261130"></script>
+<script src="js/practices/delivery.js?v=20261130"></script>
+<script src="js/practices/cinema.js?v=20261130"></script>
+<script src="js/practices/civil.js?v=20261130"></script>
+<script src="js/practices/smishing.js?v=20261130"></script>
 <script>
 (function () {
   DP.paintIcons(document);
@@ -154,9 +178,38 @@
   const esc = DP.ui.esc;
   // A형 / B형(다른 기계) 고르기 — 이 기기에만 기억
   const machine = DP.store.get('machine', {});
+  // 묶음: 처음 → 가게 → 은행·병원·역·관공서 → 휴대폰. 목록에 없는 새 연습은 맨 끝 '그 밖의 연습'에.
+  const GROUPS = [
+    { name: '처음이라면 여기부터', sub: '가장 쉬운 연습', ids: ['cafe'] },
+    { name: '가게 키오스크', sub: '햄버거 · 영화관', ids: ['fastfood', 'cinema'] },
+    { name: '은행 · 병원 · 역 · 관공서', sub: '', ids: ['hospital', 'atm', 'civil', 'train'] },
+    { name: '휴대폰', sub: '배달 앱 · 사기 문자', ids: ['delivery', 'smishing'] },
+  ];
+  function finished(rec, id) { const r = rec[id]; return !!(r && (r.guided || r.solo)); }
   function draw() {
     const rec = DP.records();
-    document.getElementById('cards').innerHTML = DP.practices.filter(function (p) { return !p.variantOf; }).map(function (base) {
+    const bases = DP.practices.filter(function (p) { return !p.variantOf; });
+    // 도장판: A형이나 B형 중 하나라도 끝내면 도장
+    let n = 0;
+    document.getElementById('stamp-row').innerHTML = bases.map(function (p) {
+      const on = finished(rec, p.id) || DP.practices.some(function (v) { return v.variantOf === p.id && finished(rec, v.id); });
+      if (on) n++;
+      return '<span class="stamp' + (on ? ' on' : '') + '"><i>' + DP.icon(on ? 'check' : p.id) + '</i>' + esc(p.title) + '</span>';
+    }).join('');
+    document.getElementById('stamp-text').textContent = n
+      ? '도장 ' + n + '개 / ' + bases.length + '개를 모았어요. ' + (n === bases.length ? '모두 모으셨어요! 수료증을 만들어 보세요.' : '연습을 끝낼 때마다 도장이 찍혀요.')
+      : '연습을 하나 끝낼 때마다 도장이 찍혀요. (이 기기에만 저장돼요)';
+    const used = {};
+    const groups = GROUPS.map(function (g) { return { g: g, list: g.ids.map(function (id) { used[id] = 1; return DP.byId[id]; }).filter(Boolean) }; });
+    const rest = bases.filter(function (p) { return !used[p.id]; });
+    if (rest.length) groups.push({ g: { name: '그 밖의 연습', sub: '' }, list: rest });
+    document.getElementById('cards').innerHTML = groups.filter(function (x) { return x.list.length; }).map(function (x, gi) {
+      return '<section class="group"><h2>' + esc(x.g.name) + (x.g.sub ? ' <small>' + esc(x.g.sub) + '</small>' : '') + '</h2><div class="cards">' +
+        x.list.map(function (b) { return card(b, rec, gi === 0); }).join('') + '</div></section>';
+    }).join('');
+  }
+  function card(base, rec, first) {
+    {
       const alt = DP.practices.find(function (x) { return x.variantOf === base.id; });
       const p = alt && machine[base.id] === 'B' ? alt : base;
       const r = rec[p.id];
@@ -175,10 +228,10 @@
       const pick = alt ? '<div class="machine" role="group" aria-label="기계 고르기">' +
         '<button type="button" class="tool" data-machine="' + esc(base.id) + ':A" aria-pressed="' + (p === base) + '">A형 · ' + esc(base.place) + '</button>' +
         '<button type="button" class="tool" data-machine="' + esc(base.id) + ':B" aria-pressed="' + (p === alt) + '">B형 · 다른 기계</button></div>' : '';
-      return '<article class="card" style="--c:' + esc(t.brand || '#17324d') + ';--soft:' + esc(t.soft || '#eef2f6') + '">' +
+      return '<article class="card' + (first ? ' first' : '') + '" style="--c:' + esc(t.brand || '#17324d') + ';--soft:' + esc(t.soft || '#eef2f6') + '">' +
         '<div class="card-head"><span class="card-icon">' + DP.icon(p.id) + '</span><div>' +
         '<h3>' + esc(base.title) + '</h3><p class="place">' + esc(p.place) + '(가상) · ' + DP.path(p).length + '단계 · 미션 ' + DP.missionsOf(p).length + '개 · ' + esc(p.level || '') + '</p></div></div>' +
-        pick +
+        pick + (first ? '<span class="first-chip">처음이라면 이것부터</span>' : '') +
         '<p class="sum">' + esc(p.summary) + '</p>' +
         '<div class="meta">' + status + '</div>' +
         '<div class="card-actions">' +
@@ -186,7 +239,7 @@
         '<a class="go solo" href="' + url + '&mode=solo">혼자 해보기</a></div>' +
         '<a class="print-link" href="print.html?id=' + encodeURIComponent(p.id) + '">' + DP.icon('print') + '인쇄용 단계 설명</a>' +
         '</article>';
-    }).join('');
+    }
   }
   document.getElementById('cards').addEventListener('click', function (ev) {
     const b = ev.target.closest('[data-machine]');
