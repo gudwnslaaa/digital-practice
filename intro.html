@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기관·강사 도입 안내 — 디지털 연습장</title>
+<meta name="description" content="복지관·주민센터·디지털배움터·도서관을 위한 어르신 디지털 실습 도구. 설치 없이 링크 하나로 키오스크·ATM·휴대폰 사용을 실제처럼 연습해요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="디지털 연습장 — 기관·강사 도입 안내">
+<meta property="og:description" content="실습 기계 없이도, 어르신 휴대폰 하나로 키오스크 수업을. 강사용 QR·시연·인쇄물·교육과정안·수료증까지.">
+<meta property="og:image" content="https://gudwnslaaa.github.io/digital-practice/img/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%2317324d%22/%3E%3Ctext x=%2250%22 y=%2267%22 font-size=%2248%22 text-anchor=%22middle%22 fill=%22%23fff%22 font-weight=%22700%22%3E연%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/design-settings.css?v=20261130">
+<link rel="stylesheet" href="css/common.css?v=20261130">
+<style>
+  .sec { max-width: 1120px; margin: 0 auto; padding: 44px 20px 8px; }
+  .sec h2 { font-size: 1.7rem; letter-spacing: -0.03em; margin: 0 0 8px; }
+  .sec > p.lead { margin: 0 0 22px; color: var(--ink-soft); font-size: 1.1rem; max-width: 40em; }
+  .hero { background: var(--primary); color: #fff; }
+  .hero .sec { padding: 56px 20px 48px; }
+  .hero h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.2; letter-spacing: -0.04em; margin: 0 0 14px; }
+  .hero p { font-size: 1.2rem; margin: 0 0 24px; opacity: .92; max-width: 34em; }
+  .hero .cta { display: flex; flex-wrap: wrap; gap: 10px; }
+  .hero .cta a { min-height: 60px; padding: 0 22px; border-radius: 14px; display: inline-flex; align-items: center; font-weight: 700; font-size: 1.1rem; text-decoration: none; }
+  .hero .cta .a1 { background: #fff; color: var(--primary); }
+  .hero .cta .a2 { border: 2px solid rgba(255,255,255,.7); color: #fff; }
+  .nums { display: flex; flex-wrap: wrap; gap: 10px 28px; margin-top: 28px; }
+  .nums div { font-size: 1rem; opacity: .9; }
+  .nums b { display: block; font-size: 2rem; }
+  .grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .box { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 20px; box-shadow: var(--shadow); }
+  .box h3 { margin: 0 0 6px; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; }
+  .box h3 .ico { width: 1.4rem; height: 1.4rem; color: var(--primary); }
+  .box p { margin: 0; color: var(--ink-soft); }
+  .pain { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); }
+  .pain li { background: var(--warn-soft); border-radius: var(--radius-m); padding: 14px 16px; font-weight: 600; }
+  .plist { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+  .plist div { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 14px; display: flex; gap: 10px; align-items: flex-start; }
+  .plist .ico { width: 1.6rem; height: 1.6rem; flex: none; color: var(--primary); margin-top: 2px; }
+  .plist b { display: block; }
+  .plist small { color: var(--ink-soft); font-size: .92rem; }
+  .plans { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .plan { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .plan.best { border: 2px solid var(--primary); }
+  .plan h3 { margin: 0; font-size: 1.25rem; }
+  .plan .price { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.02em; }
+  .plan .price small { font-size: 1rem; font-weight: 600; color: var(--ink-soft); }
+  .plan ul { margin: 0; padding-left: 1.2em; line-height: 1.8; }
+  .plan .note { color: var(--ink-soft); margin: 0; font-size: .95rem; }
+  .steps3 { counter-reset: n; list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .steps3 li { counter-increment: n; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 16px 16px 16px 64px; position: relative; }
+  .steps3 li::before { content: counter(n); position: absolute; left: 16px; top: 14px; width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 800; }
+  .steps3 b { display: block; margin-bottom: 2px; }
+  details { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-m); padding: 0 16px; margin-bottom: 10px; }
+  summary { min-height: 56px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+  details p { margin: 0 0 14px; color: var(--ink-soft); }
+  .contact { background: var(--primary-soft); border-radius: var(--radius-l); padding: 24px; }
+  .contact .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="tool" href="index.html"><i data-ico="back"></i>연습 첫 화면</a>
+  <h1>기관·강사 도입 안내</h1>
+</header>
+
+<div class="hero"><div class="sec">
+  <h1>실습 기계가 없어도,<br>어르신 휴대폰 하나로 키오스크 수업</h1>
+  <p>디지털 연습장은 카페·햄버거 키오스크, 기차표 발매기, ATM, 무인 민원 발급기, 배달 앱, 가짜 문자까지 실제와 비슷한 화면에서 마음껏 틀려 보며 익히는 연습 사이트예요. 설치도 로그인도 없어요.</p>
+  <div class="cta">
+    <a class="a1" href="index.html">지금 바로 체험해 보기</a>
+    <a class="a2" href="#contact">도입 문의하기</a>
+  </div>
+  <div class="nums" id="nums"></div>
+</div></div>
+
+<section class="sec">
+  <h2>이런 고민, 있으셨죠?</h2>
+  <ul class="pain">
+    <li>실습할 키오스크가 없어서 그림·영상으로만 설명하게 돼요.</li>
+    <li>진짜 가게 키오스크 앞에서 연습하면 뒤에 줄이 생겨 어르신이 위축돼요.</li>
+    <li>강사 한 명이 여러 분을 동시에 봐 드리기 어려워요.</li>
+    <li>수업 땐 알겠는데, 집에 가면 다시 해 볼 곳이 없어요.</li>
+  </ul>
+</section>
+
+<section class="sec">
+  <h2>디지털 연습장이 하는 일</h2>
+  <div class="grid">
+    <div class="box"><h3><i data-ico="guided"></i>따라 하기 → 혼자 해보기</h3><p>노란 테두리와 음성 안내로 한 단계씩, 익숙해지면 안내 없이 미션에 도전해요. 끝나면 미션과 다른 곳을 짚어 줘요.</p></div>
+    <div class="box"><h3><i data-ico="undo"></i>틀려도 괜찮아요</h3><p>잘못 누르면 “괜찮아요, 다시 해 볼까요?”와 되돌리기. 다그치지 않아 어르신이 겁먹지 않아요.</p></div>
+    <div class="box"><h3><i data-ico="clock"></i>진짜 헷갈리는 곳까지</h3><p>남은 시간 경고, 추가 상품 권유 창, 작은 ＋/− 버튼, 포인트 적립 물음, 버튼 위치가 다른 B형 기계까지 연습해요.</p></div>
+    <div class="box"><h3><i data-ico="smishing"></i>사기 문자 예방</h3><p>택배·자녀 사칭·지원금 문자를 안전하게 구별해 봐요. 문자 속 주소는 눌러도 아무 곳도 가지 않아요.</p></div>
+    <div class="box"><h3><i data-ico="speaker"></i>큰 글씨 · 소리 안내</h3><p>글씨 세 단계, 음성 안내, 높은 대비. 카카오톡으로 받은 링크에서 소리가 안 나면 크롬으로 여는 방법을 알려 줘요.</p></div>
+    <div class="box"><h3><i data-ico="full"></i>집에서도, 와이파이 없이도</h3><p>링크 하나로 열리고, 한 번 열면 홈 화면에 추가해 인터넷 없이도 복습할 수 있어요.</p></div>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>연습 목록</h2>
+  <p class="lead">모든 가게·기관 이름은 가상이에요. 실제 주문·결제·송금은 되지 않아요.</p>
+  <div class="plist" id="plist"></div>
+</section>
+
+<section class="sec">
+  <h2>강사용 수업 키트</h2>
+  <div class="grid">
+    <div class="box"><h3><i data-ico="qr"></i>프로젝터용 QR</h3><p>큰 QR을 띄우면 어르신이 카메라로 비춰 바로 접속해요. 연습별로 바로 들어가는 QR도 있어요.</p></div>
+    <div class="box"><h3><i data-ico="teacher"></i>시연 모드</h3><p>‘이전 단계 / 다음 단계’로 화면을 한 단계씩 넘기며 설명해요.</p></div>
+    <div class="box"><h3><i data-ico="print"></i>A4 단계 설명</h3><p>연습마다 한 장짜리 단계표를 인쇄해 나눠 드려요. 수업 뒤 복습용으로 좋아요.</p></div>
+    <div class="box"><h3><i data-ico="flag"></i>4차시 교육과정안</h3><p>차시별 목표·활동·시간·준비물을 정리한 표. 사업계획서와 수업 계획에 바로 쓸 수 있어요.</p></div>
+    <div class="box"><h3><i data-ico="check"></i>도장판 · 수료증</h3><p>연습을 끝낼 때마다 도장이 찍히고, 마지막 시간에 이름을 넣은 수료증을 인쇄해 드려요.</p></div>
+    <div class="box"><h3><i data-ico="cafe"></i>기관 이름 넣기</h3><p>기관 전용 주소로 열면 첫 화면·QR·수료증에 기관 이름이 나와요.</p></div>
+  </div>
+  <div class="row" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">
+    <a class="tool primary" href="teacher.html"><i data-ico="teacher"></i>강사용 화면 보기</a>
+    <a class="tool" href="curriculum.html"><i data-ico="print"></i>교육과정안 보기</a>
+    <a class="tool" href="print.html?id=cafe"><i data-ico="print"></i>단계 설명 예시</a>
+    <a class="tool" href="certificate.html"><i data-ico="check"></i>수료증 예시</a>
+  </div>
+</section>
+
+<section class="sec">
+  <h2>안심하고 쓰세요</h2>
+  <div class="grid">
+    <div class="box"><h3><i data-ico="check"></i>개인정보를 받지 않아요</h3><p>로그인·이름·전화번호·결제 정보를 받지 않아요. 연습 완료 기록만 그 기기 안에 저장돼요.</p></div>
+    <div class="box"><h3><i data-ico="check"></i>진짜로 되는 것이 없어요</h3><p>주문·결제·발급·송금 모두 흉내만 내요. 카드 번호나 비밀번호를 넣는 화면이 없어요.</p></div>
+    <div class="box"><h3><i data-ico="check"></i>실제 브랜드를 쓰지 않아요</h3><p>가게·은행·철도·기관 이름과 화면은 모두 지어낸 것이에요.</p></div>
+  </div>
+  <p style="margin-top:12px"><a href="terms.html">이용 안내·개인정보 처리 안내 자세히 보기</a></p>
+</section>
+
+<section class="sec">
+  <h2>이용 요금</h2>
+  <p class="lead">먼저 무료로 수업에 써 보시고, 기관에 맞게 쓰고 싶으시면 문의해 주세요.</p>
+  <div class="plans" id="plans"></div>
+</section>
+
+<section class="sec">
+  <h2>도입은 이렇게 해요</h2>
+  <ol class="steps3">
+    <li><b>무료로 써 보기</b>첫 화면에서 카페 키오스크 ‘따라 하기’를 직접 해 보세요. 5분이면 충분해요.</li>
+    <li><b>수업에 한 번 써 보기</b>강사용 화면의 QR과 교육과정안 1차시로 수업해 보세요.</li>
+    <li><b>기관 이용 신청</b>문의를 주시면 기관 이름이 들어간 전용 주소와 강사 자료를 보내 드려요.</li>
+  </ol>
+</section>
+
+<section class="sec">
+  <h2>자주 묻는 질문</h2>
+  <details><summary>앱을 깔아야 하나요?</summary><p>아니요. 인터넷 주소(링크)만 열면 돼요. 원하면 휴대폰 홈 화면에 추가해 앱처럼 쓸 수 있어요.</p></details>
+  <details><summary>어떤 휴대폰에서 되나요?</summary><p>요즘 쓰는 안드로이드 휴대폰·아이폰, 태블릿, 컴퓨터에서 열려요. 크롬·삼성 인터넷·사파리를 권해요.</p></details>
+  <details><summary>카카오톡으로 링크를 보내면 소리가 안 나요.</summary><p>안드로이드 카카오톡 안의 브라우저는 음성 안내를 지원하지 않아요. 화면에 나오는 ‘크롬으로 열기’를 누르면 소리가 나요. 글씨 안내는 그대로 볼 수 있어요.</p></details>
+  <details><summary>실제 키오스크와 똑같나요?</summary><p>실제 기계에서 자주 나오는 순서와 헷갈리는 부분을 따라 만든 연습용 화면이에요. 가게마다 기계가 달라서, 버튼 위치가 다른 B형 기계로도 연습할 수 있게 했어요.</p></details>
+  <details><summary>어르신 정보가 저장되나요?</summary><p>저장하지 않아요. 연습을 끝냈다는 기록만 그 기기의 브라우저 안에 남고, 첫 화면 아래 ‘완료 기록 지우기’로 지울 수 있어요.</p></details>
+  <details><summary>우리 지역에 맞는 연습도 만들 수 있나요?</summary><p>네. ‘맞춤 제작’으로 지역 병원·시설에 맞춘 연습이나 기관 로고·색을 넣을 수 있어요. 문의해 주세요.</p></details>
+</section>
+
+<section class="sec" id="contact">
+  <div class="contact" id="contact-box">
+    <h2>도입 문의</h2>
+    <p id="contact-text">수업 인원, 기관 이름, 원하는 연습을 알려 주시면 맞춰서 안내해 드려요.</p>
+    <div class="row" id="contact-row"></div>
+  </div>
+</section>
+
+<footer class="site-foot" id="foot"></footer>
+
+<script src="js/site-config.js?v=20261130"></script>
+<script src="js/engine.js?v=20261130"></script>
+<script src="js/practices/cafe.js?v=20261130"></script>
+<script src="js/practices/cafe-b.js?v=20261130"></script>
+<script src="js/practices/fastfood.js?v=20261130"></script>
+<script src="js/practices/fastfood-b.js?v=20261130"></script>
+<script src="js/practices/train.js?v=20261130"></script>
+<script src="js/practices/train-b.js?v=20261130"></script>
+<script src="js/practices/hospital.js?v=20261130"></script>
+<script src="js/practices/atm.js?v=20261130"></script>
+<script src="js/practices/delivery.js?v=20261130"></script>
+<script src="js/practices/cinema.js?v=20261130"></script>
+<script src="js/practices/civil.js?v=20261130"></script>
+<script src="js/practices/smishing.js?v=20261130"></script>
+<script>
+(function () {
+  const esc = DP.ui.esc, S = DP.site;
+  DP.paintIcons(document);
+  DP.footer(document.getElementById('foot'));
+  const bases = DP.practices.filter(function (p) { return !p.variantOf; });
+  const variants = DP.practices.length - bases.length;
+  const missions = DP.practices.reduce(function (n, p) { return n + DP.missionsOf(p).length; }, 0);
+  document.getElementById('nums').innerHTML =
+    '<div><b>' + bases.length + '가지</b>연습</div><div><b>' + variants + '대</b>다른 모양 기계(B형)</div><div><b>' + missions + '개</b>미션</div><div><b>0원</b>체험 · 설치 없음</div>';
+  document.getElementById('plist').innerHTML = bases.map(function (p) {
+    const v = DP.practices.filter(function (x) { return x.variantOf === p.id; });
+    return '<div>' + DP.icon(p.id) + '<span><b>' + esc(p.title) + '</b><small>' + esc(p.place) + '(가상) · ' + esc(p.level || '') + (v.length ? ' · B형 기계 있음' : '') + '</small></span></div>';
+  }).join('');
+  document.getElementById('plans').innerHTML = (S.plans || []).map(function (pl) {
+    return '<div class="plan' + (pl.best ? ' best' : '') + '"><h3>' + esc(pl.name) + '</h3>' +
+      '<div class="price">' + (pl.price ? esc(pl.price) + (pl.unit ? ' <small>' + esc(pl.unit) + '</small>' : '') : '문의해 주세요') + '</div>' +
+      '<ul>' + pl.items.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>' +
+      (pl.note ? '<p class="note">' + esc(pl.note) + '</p>' : '') + '</div>';
+  }).join('');
+  const row = [];
+  if (S.formUrl) row.push('<a class="tool primary" href="' + esc(S.formUrl) + '" target="_blank" rel="noopener">문의 양식 쓰기</a>');
+  if (S.kakao) row.push('<a class="tool primary" href="' + esc(S.kakao) + '" target="_blank" rel="noopener">카카오톡으로 문의</a>');
+  if (S.email) row.push('<a class="tool" href="mailto:' + esc(S.email) + '?subject=' + encodeURIComponent('[디지털 연습장] 도입 문의') + '">이메일 ' + esc(S.email) + '</a>');
+  if (S.phone) row.push('<a class="tool" href="tel:' + esc(S.phone.replace(/[^0-9+]/g, '')) + '">전화 ' + esc(S.phone) + '</a>');
+  if (row.length) document.getElementById('contact-row').innerHTML = row.join('');
+  else document.getElementById('contact-text').textContent = '문의처는 곧 열려요. 그동안 첫 화면에서 모든 연습을 무료로 써 보세요.';
+})();
+</script>
+</body>
+</html>

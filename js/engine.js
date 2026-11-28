@@ -920,6 +920,42 @@
     return out;
   }
 
+  // ---------- 판매·운영 설정 (js/site-config.js) ----------
+  const site = window.DP_SITE || { name: '디지털 연습장', orgs: {} };
+  // 기관 맞춤: ?org=코드 로 한 번 열면 이 기기에 기억한다. ?org=none 이면 지운다.
+  (function () {
+    const q = query.get('org');
+    if (q === 'none') store.remove('org');
+    else if (q && site.orgs && site.orgs[q]) store.set('org', q);
+  })();
+  function org() {
+    const code = store.get('org', null);
+    const o = code && site.orgs ? site.orgs[code] : null;
+    return o ? Object.assign({ code: code }, o) : null;
+  }
+  function showOrg(after) {
+    const o = org();
+    if (!o || !after) return;
+    const box = document.createElement('div');
+    box.className = 'org-strip';
+    box.textContent = o.greeting || (o.name + '과 함께하는 디지털 연습장');
+    after.insertAdjacentElement('afterend', box);
+  }
+  // 아래 꼬리말: 기관 도입 안내 · 교육과정안 · 이용 안내 · 문의 · 운영자
+  function footer(root) {
+    if (!root) return;
+    const contact = [];
+    if (site.email) contact.push('<a href="mailto:' + esc(site.email) + '">' + esc(site.email) + '</a>');
+    if (site.phone) contact.push('<a href="tel:' + esc(site.phone.replace(/[^0-9+]/g, '')) + '">' + esc(site.phone) + '</a>');
+    if (site.kakao) contact.push('<a href="' + esc(site.kakao) + '" target="_blank" rel="noopener">카카오톡 문의</a>');
+    root.innerHTML = '<nav class="foot-links" aria-label="안내">' +
+      '<a href="intro.html">기관·강사 도입 안내</a><a href="curriculum.html">4차시 교육과정안</a><a href="teacher.html">강사용 화면</a><a href="terms.html">이용 안내·개인정보</a></nav>' +
+      (contact.length ? '<p>문의 ' + contact.join(' · ') + '</p>' : '') +
+      '<p>' + esc(site.name || '디지털 연습장') + (site.owner ? ' · ' + esc(site.owner) : '') + (site.bizNumber ? ' · 사업자등록번호 ' + esc(site.bizNumber) : '') +
+      ' · 화면 속 가게·기관 이름은 모두 가상이에요.</p>' +
+      '<p>© ' + new Date().getFullYear() + ' ' + esc(site.owner || site.name || '디지털 연습장') + '. 무단 복제·재판매를 금지해요.</p>';
+  }
+
   // 오프라인으로도 쓰고 홈 화면에 추가할 수 있게 (인터넷 주소로 열었을 때만)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener('load', function () {
@@ -929,6 +965,10 @@
 
   window.DP = {
     icon: icon,
+    site: site,
+    org: org,
+    showOrg: showOrg,
+    footer: footer,
     paintIcons: paintIcons,
     keyStep: keyStep,
     pick: pick,

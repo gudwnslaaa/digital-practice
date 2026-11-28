@@ -4,7 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>디지털 연습장</title>
-<meta name="description" content="키오스크·ATM·배달 앱을 설치 없이 미리 눌러 보는 어르신 디지털 연습 사이트">
+<meta name="description" content="키오스크·ATM·배달 앱·사기 문자를 설치 없이 실제처럼 미리 눌러 보는 어르신 디지털 연습 사이트. 복지관·디지털 교육 수업용.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="디지털 연습장 — 키오스크를 실제처럼, 틀려도 괜찮게">
+<meta property="og:description" content="카페·햄버거·기차표·병원·ATM·민원 발급기·배달 앱·가짜 문자까지. 설치 없이 링크 하나로 연습해요.">
+<meta property="og:image" content="https://gudwnslaaa.github.io/digital-practice/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%2317324d%22/%3E%3Ctext x=%2250%22 y=%2267%22 font-size=%2248%22 text-anchor=%22middle%22 fill=%22%23fff%22 font-weight=%22700%22%3E연%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/design-settings.css?v=20261130">
 <link rel="manifest" href="manifest.webmanifest">
@@ -146,12 +151,16 @@
     <div class="row">
       <a class="tool primary" href="teacher.html"><i data-ico="teacher"></i>강사용 화면 (QR·수업 순서)</a>
       <a class="tool" href="print.html?id=all"><i data-ico="print"></i>모든 연습 설명 한 번에 인쇄</a>
+      <a class="tool" href="intro.html"><i data-ico="teacher"></i>기관·강사 도입 안내</a>
+      <a class="tool" href="curriculum.html"><i data-ico="print"></i>4차시 교육과정안</a>
       <button type="button" class="tool" id="clear">이 기기의 완료 기록 지우기</button>
     </div>
     <p class="msg" id="msg" aria-live="polite"></p>
   </section>
 </div>
+<footer class="site-foot" id="foot"></footer>
 
+<script src="js/site-config.js?v=20261130"></script>
 <script src="js/engine.js?v=20261130"></script>
 <script src="js/practices/cafe.js?v=20261130"></script>
 <script src="js/practices/cafe-b.js?v=20261130"></script>
@@ -170,6 +179,8 @@
   DP.paintIcons(document);
   DP.bindSettingButtons(document);
   DP.showNotices(document.querySelector('.topbar'));
+  DP.showOrg(document.querySelector('.topbar'));
+  DP.footer(document.getElementById('foot'));
   document.getElementById('sound-check').addEventListener('click', function () {
     const out = document.getElementById('sound-result');
     out.hidden = false;

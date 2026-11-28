@@ -67,6 +67,7 @@
   <div class="seal" aria-hidden="true">참<br>잘했어요</div>
 </div>
 
+<script src="js/site-config.js?v=20261130"></script>
 <script src="js/engine.js?v=20261130"></script>
 <script src="js/practices/cafe.js?v=20261130"></script>
 <script src="js/practices/cafe-b.js?v=20261130"></script>
@@ -100,6 +101,8 @@
     document.getElementById('name-out').textContent = document.getElementById('who').value.trim() || '　';
     document.getElementById('org-out').textContent = document.getElementById('org').value.trim();
   }
+  const o = DP.org();
+  if (o) { document.getElementById('org').value = o.name; paint(); }
   document.getElementById('who').addEventListener('input', paint);
   document.getElementById('org').addEventListener('input', paint);
 })();

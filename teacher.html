@@ -130,11 +130,15 @@
     <h2 style="margin-top:18px">강사 확인용 주소</h2>
     <p><code>practice.html?id=cafe&amp;fast=1</code> 남은 시간을 25초로 줄여 시간 경고 창을 빨리 볼 수 있어요.</p>
     <p><code>practice.html?id=cafe&amp;mode=guided&amp;demo=1</code> 프로젝터 시연용이에요. 안내 칸 아래 ‘이전 단계 / 다음 단계’로 한 단계씩 앞뒤로 넘겨요. (목록의 ‘시연’ 버튼)</p>
+    <p><code>?org=sample</code> 처럼 기관 코드를 붙여 열면 첫 화면·QR·수료증에 기관 이름이 나와요. 기관 코드는 <code>js/site-config.js</code> 에서 만들어요. 지우려면 <code>?org=none</code>.</p>
+    <p><a href="curriculum.html">4차시 교육과정안</a> — 사업계획서·수업 계획에 바로 붙일 수 있는 차시별 목표·활동표 (A4 인쇄).</p>
     <p><a href="certificate.html">수료증 만들기</a> — 수업 끝에 이름을 적어 인쇄해 드려요. 이름은 어디에도 저장되지 않아요.</p>
     <p><code>index.html?ua=kakao-android</code> 카카오톡 안에서 열었을 때 나오는 안내를 미리 볼 수 있어요.</p>
   </section>
 </div>
 
+<footer class="site-foot" id="foot"></footer>
+<script src="js/site-config.js?v=20261130"></script>
 <script src="js/engine.js?v=20261130"></script>
 <script src="js/qr.js?v=20261130"></script>
 <script src="js/practices/cafe.js?v=20261130"></script>
@@ -151,10 +155,12 @@
 <script src="js/practices/smishing.js?v=20261130"></script>
 <script>
 (function () {
-  const PUBLIC = 'https://gudwnslaaa.github.io/digital-practice/';
+  const PUBLIC = DP.site.publicUrl || 'https://gudwnslaaa.github.io/digital-practice/';
   const esc = DP.ui.esc;
   DP.paintIcons(document);
   DP.bindSettingButtons(document);
+  DP.showOrg(document.querySelector('.topbar'));
+  DP.footer(document.getElementById('foot'));
 
   // 인터넷 주소로 열었으면 그 주소, 이 컴퓨터에서 열었으면 공개 주소를 QR에 넣는다
   const local = !/^https?:$/.test(location.protocol) || /^(localhost|127\.|\[::1\])/.test(location.hostname);
@@ -167,7 +173,9 @@
   let current = targets[0];
 
   function draw() {
-    const url = base + current.path;
+    // 기관 맞춤 이름이 켜져 있으면 QR 주소에도 붙여서, 어르신 휴대폰에도 기관 이름이 나오게
+    const o = DP.org();
+    const url = base + current.path + (o ? (current.path.indexOf('?') >= 0 ? '&' : '?') + 'org=' + encodeURIComponent(o.code) : '');
     document.getElementById('qr').innerHTML = DPQR.svg(url, { size: 520 });
     document.getElementById('qr-name').textContent = current.name;
     document.getElementById('qr-url').textContent = url;
