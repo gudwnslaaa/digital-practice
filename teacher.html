@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>강사용 화면 — 디지털 연습장</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%2317324d%22/%3E%3Ctext x=%2250%22 y=%2267%22 font-size=%2248%22 text-anchor=%22middle%22 fill=%22%23fff%22 font-weight=%22700%22%3E연%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/design-settings.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17324d">
+<link rel="stylesheet" href="css/common.css">
+<style>
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; display: grid; gap: 28px; }
+  .wrap h2 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 10px; }
+  .wrap p { margin: 0 0 10px; color: var(--ink-soft); }
+  .panel { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 22px; box-shadow: var(--shadow); }
+
+  .qr-layout { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) { .qr-layout { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start; } }
+  .qr-stage {
+    background: #fff; border: 1px solid var(--line); border-radius: var(--radius-m);
+    padding: 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center;
+  }
+  .qr-box { width: min(100%, 62vh, 520px); aspect-ratio: 1; }
+  .qr-box svg { width: 100%; height: 100%; display: block; }
+  .wrap .qr-name { font-size: 1.6rem; font-weight: 700; margin: 0; letter-spacing: -0.02em; color: var(--ink); }
+  .wrap .qr-url { color: var(--ink); }
+  .qr-url { font-size: 1.05rem; font-weight: 600; color: var(--ink); word-break: break-all; margin: 0; }
+  .qr-tip { font-size: 1rem; color: var(--ink-soft); margin: 0; }
+  .pick { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pick .tool { font-size: 1rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .msg { font-weight: 600; color: var(--ok); min-height: 1.5em; margin: 8px 0 0; }
+  .warn-line { background: var(--warn-soft); color: #3d2a00; border-radius: var(--radius-s); padding: 10px 12px; font-weight: 600; }
+
+  /* 전체 화면: QR과 주소만 아주 크게 */
+  .qr-stage:fullscreen { justify-content: center; border: 0; border-radius: 0; padding: 3vh 3vw; }
+  .qr-stage:fullscreen .qr-box { width: min(78vh, 90vw); }
+  .qr-stage:fullscreen .qr-name { font-size: 4.5vh; }
+  .qr-stage:fullscreen .qr-url { font-size: 3vh; }
+  .qr-stage:fullscreen .qr-tip { font-size: 2.6vh; }
+
+  .steps-list { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; font-size: 1.05rem; }
+  .steps-list b { display: block; }
+  .steps-list span { color: var(--ink-soft); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+  th, td { border-bottom: 1px solid var(--line); padding: 10px 8px; text-align: left; vertical-align: middle; }
+  th { font-size: .92rem; color: var(--ink-soft); font-weight: 600; }
+  td .links { display: flex; flex-wrap: wrap; gap: 6px; }
+  td .links a { font-size: .95rem; }
+  td .name { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+  td .name .ico { color: var(--primary); }
+  .table-wrap { overflow-x: auto; }
+  @media (max-width: 700px) {
+    thead { display: none; }
+    tr { display: grid; gap: 6px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    td { border: 0; padding: 0; }
+  }
+  code { background: #f1f3f6; padding: 1px 6px; border-radius: 6px; font-size: .95em; }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="tool" href="index.html"><i data-ico="back"></i>연습 고르기</a>
+  <h1>강사용 화면</h1>
+  <span class="tool-label">글씨</span>
+  <span class="tool-group" role="group" aria-label="글씨 크기">
+    <button type="button" class="tool" data-size-btn="0">보통</button>
+    <button type="button" class="tool" data-size-btn="1">크게</button>
+    <button type="button" class="tool" data-size-btn="2">아주 크게</button>
+  </span>
+</header>
+
+<div class="wrap">
+  <section class="panel">
+    <h2>QR로 접속하기</h2>
+    <p>프로젝터에 띄우고, 어르신들께 휴대폰 카메라로 비춰 보시라고 하세요. 주소가 뜨면 누르면 열려요.</p>
+    <div class="qr-layout">
+      <div class="qr-stage" id="stage">
+        <div class="qr-box" id="qr" aria-hidden="true"></div>
+        <p class="qr-name" id="qr-name">디지털 연습장</p>
+        <p class="qr-url" id="qr-url"></p>
+        <p class="qr-tip">휴대폰 카메라로 이 네모를 비춰 보세요</p>
+      </div>
+      <div>
+        <p><b>어디로 바로 들어가게 할까요?</b></p>
+        <div class="pick" id="pick" role="group" aria-label="QR 주소 고르기"></div>
+        <div class="row">
+          <button type="button" class="tool primary" id="copy"><i data-ico="copy"></i>주소 복사</button>
+          <button type="button" class="tool" id="full"><i data-ico="full"></i>전체 화면으로 크게</button>
+        </div>
+        <p class="msg" id="msg" aria-live="polite"></p>
+        <p class="warn-line" id="local-note" hidden>지금은 이 컴퓨터에서 연 화면이라, QR에는 인터넷 공개 주소를 넣었어요.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>수업 진행 순서 (약 50분)</h2>
+    <ol class="steps-list">
+      <li><b>소리 준비 (5분)</b><span>휴대폰 소리를 키우고, 첫 화면의 ‘소리 확인하기’를 눌러 봐요. 카카오톡으로 받은 주소라면 위쪽 안내의 ‘크롬으로 열기’를 눌러요. 아이폰은 옆 무음 스위치를 확인해요.</span></li>
+      <li><b>접속 (5분)</b><span>위 QR을 휴대폰 카메라로 비추고, 뜨는 주소를 눌러요. QR이 어려운 분께는 주소를 불러 드리거나 문자로 보내요.</span></li>
+      <li><b>따라 하기 (15분)</b><span>노란 테두리와 ‘여기’ 표시를 따라 끝까지 해요. 잘못 눌러 화면이 넘어가면 ‘되돌리기’를 눌러요. 글씨가 작으면 위쪽 ‘크게’를 눌러요.</span></li>
+      <li><b>혼자 해보기 + 미션 (15분)</b><span>미션을 하나 골라 힌트 없이 해 봐요. 끝나면 ‘미션과 다른 곳’을 같이 보고, 막히면 세 번 틀린 뒤 나오는 ‘힌트 보기’를 써요.</span></li>
+      <li><b>정리 (10분)</b><span>인쇄한 단계 설명으로 복습해요. 진짜 기계에서 헷갈리는 것(남은 시간, ‘추가하기’ 권유 창, 작은 ‘추가 안 함’·＋/− 버튼, 포인트 적립)을 다시 짚어 줘요.</span></li>
+    </ol>
+  </section>
+
+  <section class="panel">
+    <h2>연습 목록</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>연습</th><th>가상 이름</th><th>단계 · 미션</th><th>바로 가기</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="row">
+      <a class="tool" href="print.html?id=all"><i data-ico="print"></i>모든 연습 설명 한 번에 인쇄</a>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>휴대폰 홈 화면에 추가하기 (인터넷 없이도 열려요)</h2>
+    <p><b>안드로이드(크롬)</b>: 오른쪽 위 ⋮ 메뉴 → ‘홈 화면에 추가’ 또는 ‘앱 설치’.</p>
+    <p><b>아이폰(사파리)</b>: 아래 공유 버튼 → ‘홈 화면에 추가’.</p>
+    <p>한 번 열어 둔 휴대폰은 와이파이가 없는 교실에서도 연습할 수 있어요.</p>
+    <h2 style="margin-top:18px">강사 확인용 주소</h2>
+    <p><code>practice.html?id=cafe&amp;fast=1</code> 남은 시간을 25초로 줄여 시간 경고 창을 빨리 볼 수 있어요.</p>
+    <p><code>index.html?ua=kakao-android</code> 카카오톡 안에서 열었을 때 나오는 안내를 미리 볼 수 있어요.</p>
+  </section>
+</div>
+
+<script src="js/engine.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/practices/cafe.js"></script>
+<script src="js/practices/fastfood.js"></script>
+<script src="js/practices/train.js"></script>
+<script src="js/practices/hospital.js"></script>
+<script src="js/practices/atm.js"></script>
+<script src="js/practices/delivery.js"></script>
+<script src="js/practices/cinema.js"></script>
+<script src="js/practices/civil.js"></script>
+<script>
+(function () {
+  const PUBLIC = 'https://gudwnslaaa.github.io/digital-practice/';
+  const esc = DP.ui.esc;
+  DP.paintIcons(document);
+  DP.bindSettingButtons(document);
+
+  // 인터넷 주소로 열었으면 그 주소, 이 컴퓨터에서 열었으면 공개 주소를 QR에 넣는다
+  const local = !/^https?:$/.test(location.protocol) || /^(localhost|127\.|\[::1\])/.test(location.hostname);
+  const base = local ? PUBLIC : location.href.replace(/[^/]*([?#].*)?$/, '');
+  document.getElementById('local-note').hidden = !local;
+
+  const targets = [{ key: 'home', name: '디지털 연습장 (첫 화면)', path: '' }].concat(DP.practices.map(function (p) {
+    return { key: p.id, name: p.title + ' · 따라 하기', path: 'practice.html?id=' + p.id + '&mode=guided' };
+  }));
+  let current = targets[0];
+
+  function draw() {
+    const url = base + current.path;
+    document.getElementById('qr').innerHTML = DPQR.svg(url, { size: 520 });
+    document.getElementById('qr-name').textContent = current.name;
+    document.getElementById('qr-url').textContent = url;
+    document.querySelectorAll('#pick [data-key]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.key === current.key));
+    });
+  }
+  document.getElementById('pick').innerHTML = targets.map(function (t) {
+    return '<button type="button" class="tool" data-key="' + esc(t.key) + '">' + esc(t.key === 'home' ? '첫 화면' : t.name.split(' · ')[0]) + '</button>';
+  }).join('');
+  document.getElementById('pick').addEventListener('click', function (ev) {
+    const b = ev.target.closest('[data-key]');
+    if (!b) return;
+    current = targets.find(function (t) { return t.key === b.dataset.key; });
+    document.getElementById('msg').textContent = '';
+    draw();
+  });
+  draw();
+
+  document.getElementById('copy').addEventListener('click', function () {
+    const url = base + current.path, msg = document.getElementById('msg');
+    function fallback() {
+      const t = document.createElement('textarea');
+      t.value = url; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      t.remove();
+      msg.textContent = ok ? '주소를 복사했어요. 문자나 카카오톡에 붙여 넣으세요.' : '복사가 안 되는 기기예요. 위 주소를 직접 적어 주세요.';
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(url).then(function () { msg.textContent = '주소를 복사했어요. 문자나 카카오톡에 붙여 넣으세요.'; }, fallback);
+    } else fallback();
+  });
+
+  document.getElementById('full').addEventListener('click', function () {
+    const st = document.getElementById('stage');
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    if (st.requestFullscreen) st.requestFullscreen().catch(function () {
+      document.getElementById('msg').textContent = '이 브라우저는 전체 화면이 안 돼요. 키보드 F11 을 눌러 보세요.';
+    });
+    else document.getElementById('msg').textContent = '이 브라우저는 전체 화면이 안 돼요. 키보드 F11 을 눌러 보세요.';
+  });
+  document.addEventListener('fullscreenchange', function () {
+    document.getElementById('full').lastChild.textContent = document.fullscreenElement ? '전체 화면 닫기' : '전체 화면으로 크게';
+  });
+
+  const rec = DP.records();
+  document.getElementById('rows').innerHTML = DP.practices.map(function (p) {
+    const u = 'practice.html?id=' + encodeURIComponent(p.id);
+    const r = rec[p.id];
+    return '<tr><td><span class="name">' + DP.icon(p.id) + esc(p.title) + '</span></td><td>' + esc(p.place) + '</td>' +
+      '<td>' + DP.path(p).length + '단계 · 미션 ' + DP.missionsOf(p).length + '개' + (p.timer ? ' · 남은 시간 ' + p.timer + '초' : '') +
+      (r ? '<br><small>이 기기에서 ' + ((r.guided || 0) + (r.solo || 0)) + '번 끝냄</small>' : '') + '</td>' +
+      '<td><span class="links"><a class="tool" href="' + u + '&mode=guided">따라 하기</a><a class="tool" href="' + u + '&mode=solo">혼자 해보기</a>' +
+      '<a class="tool" href="print.html?id=' + encodeURIComponent(p.id) + '">' + DP.icon('print') + '인쇄</a></span></td></tr>';
+  }).join('');
+})();
+</script>
+</body>
+</html>

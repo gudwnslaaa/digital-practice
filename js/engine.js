@@ -1,15 +1,30 @@
 /* 디지털 연습장 — 모든 연습이 같이 쓰는 틀
  *
  * 연습 하나는 DP.register({ ... }) 로 등록한다.
- *   id, title, place(가상 가게 이름), emoji, summary, device('kiosk'|'phone'),
+ *   id, title, place(가상 가게 이름), summary, level, device('kiosk'|'phone'), banner?,
  *   theme: { brand, ink, soft }, tips: [인쇄용 알아둘 점],
- *   init(): 처음 상태, render(state, ui): 화면 HTML,
+ *   timer?: 화면마다 남은 시간(초). 키오스크처럼 가만히 있으면 처음으로 돌아가는 기계에 쓴다.
+ *   missions: [{ id, title, text, ...정답 값 }]  첫 번째가 '따라 하기' 와 인쇄 설명의 기본 미션
+ *   check: [{ key, label, show(v), get?(state) }]  혼자 해보기가 끝나면 미션 값과 비교할 것
+ *   init(): 처음 상태 (엔진이 state.m 에 지금 미션을 넣어 준다), render(state, ui): 화면 HTML,
  *   onFree(act, state): 틀린 것도 맞은 것도 아닌 '둘러보기' 누름 (선택),
- *   steps: [{ say, target, accept?, apply?, done?, hint?, print: [화면 설명, 할 일] }]
+ *   steps: [{
+ *     say      따라 하기 안내 (문자열 또는 state => 문자열)
+ *     ask?     혼자 해보기 때 안내 (정답을 말하지 않는 물음)
+ *     target   반짝일 버튼 이름 (또는 state => 이름)
+ *     accept?  (act, state) => 이 단계에서 맞게 누른 것인지 (없으면 act === target)
+ *     choose?  (act, state) => 미션과 다를 수는 있어도 '고를 수 있는' 버튼인지.
+ *              혼자 해보기: 받아들여 진행하고, 끝에 미션과 비교한다.
+ *              따라 하기: 화면은 바뀌지만 '되돌리기'를 눌러 돌아가게 한다.
+ *     apply?, done?, note?, wrong?, skip?(state) => 이 단계를 건너뛸지
+ *     print: [화면 설명, 할 일]
+ *   }]
  * 화면 안 버튼에는 data-act="이름" 을 붙인다. 둘러보기용 버튼은 data-free="1".
  */
 (function () {
   'use strict';
+
+  const query = new URLSearchParams(location.search);
 
   // ---------- 저장 (이 기기에만) ----------
   // 저장이 막힌 기기(사생활 보호 창 등)에서는 이 페이지를 닫을 때까지만 기억한다
@@ -32,9 +47,21 @@
     },
   };
 
+  // ---------- 어떤 기기·앱에서 열었는지 ----------
+  // ?ua=kakao-android / kakao-ios 로 카카오톡 안내를 미리 볼 수 있다 (강사 확인용)
+  const UA = navigator.userAgent || '';
+  const fakeUA = query.get('ua') || '';
+  const env = {
+    kakao: fakeUA ? /^kakao/.test(fakeUA) : /KAKAOTALK/i.test(UA),
+    android: fakeUA ? fakeUA === 'kakao-android' : /Android/i.test(UA),
+    ios: fakeUA ? fakeUA === 'kakao-ios' : (/iPhone|iPad|iPod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)),
+    tts: 'speechSynthesis' in window && fakeUA !== 'kakao-android',
+  };
+
   const practices = [];
   const byId = {};
   function register(p) { practices.push(p); byId[p.id] = p; }
+  function missionsOf(p) { return p.missions && p.missions.length ? p.missions : [{ id: 'm1', title: p.title, text: p.summary }]; }
 
   // ---------- 설정: 글씨 크기, 소리 ----------
   const settings = {
@@ -71,6 +98,7 @@
   const ICONS = {
     back: '<path d="M15 5l-7 7 7 7"/>',
     restart: '<path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4 4v4.5h4.5"/>',
+    undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
     speaker: '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5M18 7a7 7 0 0 1 0 10"/>',
     mute: '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M16 10l4 4M20 10l-4 4"/>',
     replay: '<path d="M4 9.5h3.5L12 6v12l-4.5-3.5H4z"/><path d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/>',
@@ -78,7 +106,14 @@
     print: '<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/>',
     guided: '<path d="M5 12h10M11 6l6 6-6 6"/><circle cx="19.5" cy="12" r="0.6"/>',
     solo: '<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5a7 7 0 0 1 14 0"/>',
+    flag: '<path d="M5 21V4"/><path d="M5 4.5h11l-2 4 2 4H5"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    qr: '<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 20.5h1M20.5 14v1"/>',
+    copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>',
+    full: '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>',
+    teacher: '<rect x="3.5" y="4" width="17" height="11" rx="1.5"/><path d="M8 20l4-5 4 5"/>',
+    external: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
     cafe: '<path d="M4.5 8.5h11V13a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z"/><path d="M15.5 9.5H17a2.5 2.5 0 0 1 0 5h-1.5"/><path d="M8 3.5v2M12 3.5v2"/><path d="M4 21h13"/>',
     fastfood: '<path d="M4 11a8 6 0 0 1 16 0z"/><path d="M3.5 14.5h17"/><path d="M4.5 17.5h15v.5a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2z"/>',
     train: '<rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 10h12"/><path d="M9 13.5h.01M15 13.5h.01"/><path d="M8.5 21l2-4M15.5 21l-2-4"/>',
@@ -103,7 +138,7 @@
       koVoice = list.find(function (v) { return /ko/i.test(v.lang); }) || null;
     } catch (e) { koVoice = null; }
   }
-  if ('speechSynthesis' in window) {
+  if (env.tts) {
     pickVoice();
     try { window.speechSynthesis.onvoiceschanged = pickVoice; } catch (e) { /* 무시 */ }
   }
@@ -113,29 +148,104 @@
       .replace(/‘\+’를/g, '더하기 버튼을').replace(/‘[−-]’를/g, '빼기 버튼을')
       .replace(/‘\+’/g, '더하기 버튼').replace(/‘[−-]’/g, '빼기 버튼')
       .replace(/(\d{1,2}):(\d{2})/g, function (m, h, mm) { return h + '시 ' + (mm === '00' ? '' : Number(mm) + '분'); })
+      .replace(/[↩]/g, '')
       .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
       .replace(/\s+/g, ' ').trim();
   }
-  function speak(text) {
-    if (!settings.voice || !('speechSynthesis' in window)) return;
+  function speak(text, force, onstart) {
+    if ((!settings.voice && !force) || !env.tts) return false;
     try {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(plain(text));
       u.lang = 'ko-KR';
       u.rate = 0.9;
       if (koVoice) u.voice = koVoice;
+      if (onstart) u.onstart = onstart;
       window.speechSynthesis.speak(u);
-    } catch (e) { /* 소리가 안 되는 기기 */ }
+      return true;
+    } catch (e) { return false; /* 소리가 안 되는 기기 */ }
   }
   function stopSpeak() { try { window.speechSynthesis.cancel(); } catch (e) { /* 무시 */ } }
 
+  // 소리가 안 나올 때 보여 줄 안내 (카카오톡 안 브라우저 등)
+  function soundAdvice() {
+    if (env.kakao && env.android && !env.tts) {
+      return { level: 'strong', text: '카카오톡 안에서는 소리 안내가 안 나와요. 글씨 안내는 그대로 볼 수 있어요. 소리를 들으려면 ‘크롬으로 열기’를 눌러 주세요.', chrome: true };
+    }
+    if (env.kakao && env.ios) {
+      return { level: 'soft', text: '소리가 안 나오면 휴대폰 옆 무음 스위치를 끄고 소리를 키워 보세요. 그래도 안 되면 화면 아래 메뉴(⋯ 또는 공유 버튼)에서 ‘Safari로 열기’를 눌러 주세요.' };
+    }
+    if (!env.tts) {
+      return { level: 'strong', text: '이 인터넷 앱에서는 소리 안내가 안 나와요. 크롬·삼성 인터넷·사파리로 열면 소리가 나와요. 글씨 안내는 그대로 볼 수 있어요.' };
+    }
+    return null;
+  }
+  function chromeUrl() { return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.replace(/([?&])ua=[^&]*&?/, '$1').replace(/[?&]$/, '')); }
+  // 첫 화면·연습 화면 위쪽에 안내 띠를 붙인다
+  function showNotices(after) {
+    const a = soundAdvice();
+    if (!a || !after) return;
+    const box = document.createElement('div');
+    box.className = 'notice ' + a.level;
+    box.setAttribute('role', 'status');
+    box.innerHTML = '<p>' + esc(a.text) + '</p>' +
+      (a.chrome ? '<a class="tool primary" href="' + esc(chromeUrl()) + '">' + icon('external') + '크롬으로 열기</a>' : '') +
+      '<button type="button" class="tool" data-notice-close>닫기</button>';
+    box.querySelector('[data-notice-close]').addEventListener('click', function () { box.remove(); positionHint(); });
+    after.insertAdjacentElement('afterend', box);
+  }
+  // 첫 화면 '소리 확인하기'
+  function soundCheck(out) {
+    const a = soundAdvice();
+    let started = false;
+    const ok = speak('소리 확인이에요. 이 목소리가 들리면 연습할 준비가 끝났어요.', true, function () { started = true; });
+    out.className = 'sound-result';
+    if (!ok) {
+      out.textContent = a ? a.text : '이 기기에서는 소리 안내가 안 나와요. 글씨 안내는 그대로 볼 수 있어요.';
+      out.classList.add('warn');
+      return;
+    }
+    out.textContent = '목소리가 나오는 중이에요…';
+    setTimeout(function () {
+      const speaking = started || (window.speechSynthesis && window.speechSynthesis.speaking);
+      if (speaking) {
+        out.textContent = '목소리가 들리면 준비 끝이에요. 안 들리면 휴대폰 옆 소리 버튼으로 소리를 키워 보세요.' + (a ? ' ' + a.text : '');
+      } else {
+        out.textContent = '목소리가 안 나오는 것 같아요. 휴대폰 소리를 키워 보세요.' + (a ? ' ' + a.text : ' 그래도 안 되면 크롬이나 삼성 인터넷으로 열어 주세요.');
+        out.classList.add('warn');
+      }
+    }, 1800);
+  }
+
+  // ---------- 손떨림 대비: 같은 버튼을 0.4초 안에 또 누르면 무시 ----------
+  let noDebounce = false;
+  let lastKey = null, lastAt = 0;
+  document.addEventListener('click', function (ev) {
+    if (noDebounce) return;
+    const b = ev.target.closest && ev.target.closest('button, a');
+    if (!b) return;
+    // 화면이 다시 그려지면 버튼이 새로 만들어지니, 연습 화면 버튼은 이름으로 같은 버튼인지 본다
+    const key = b.dataset.act ? 'act:' + b.dataset.act : b;
+    const now = Date.now();
+    if (key === lastKey && now - lastAt < 400) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      return;
+    }
+    lastKey = key; lastAt = now;
+  }, true);
+
   // ---------- 완료 기록 ----------
   function records() { return store.get('records', {}); }
-  function saveRecord(id, mode, seconds) {
+  function saveRecord(id, mode, seconds, missionId, success) {
     const all = records();
     const r = all[id] || { guided: 0, solo: 0, best: null, last: null };
     r[mode] = (r[mode] || 0) + 1;
-    if (mode === 'solo' && (r.best == null || seconds < r.best)) r.best = seconds;
+    if (mode === 'solo' && success && (r.best == null || seconds < r.best)) r.best = seconds;
+    if (mode === 'solo' && success && missionId) {
+      r.missions = r.missions || {};
+      r.missions[missionId] = true;
+    }
     r.last = new Date().toISOString();
     all[id] = r;
     store.set('records', all);
@@ -152,14 +262,29 @@
   const ui = {
     esc: esc,
     won: function (n) { return n.toLocaleString('ko-KR') + '원'; },
+    // opts: cls, free(둘러보기), label(읽어 줄 이름), style, disabled, tiny(일부러 작게 — 진짜 기계 흉내)
     btn: function (act, label, opts) {
       opts = opts || {};
-      const cls = ['k-btn'].concat(opts.cls ? [opts.cls] : []).join(' ');
+      const cls = ['k-btn'].concat(opts.cls ? [opts.cls] : []).concat(opts.tiny ? ['tiny'] : []).join(' ');
       return '<button type="button" class="' + cls + '" data-act="' + esc(act) + '"' +
         (opts.free ? ' data-free="1"' : '') +
+        (opts.tiny ? ' data-tiny="1"' : '') +
         (opts.label ? ' aria-label="' + esc(opts.label) + '"' : '') +
         (opts.style ? ' style="' + esc(opts.style) + '"' : '') +
         (opts.disabled ? ' disabled' : '') + '>' + label + '</button>';
+    },
+    // − 숫자 + (small: 진짜 기계처럼 작은 버튼)
+    qty: function (key, n, label, small) {
+      return '<span class="k-qty' + (small ? ' small' : '') + '">' +
+        ui.btn(key + ':-', '−', { label: label + ' 하나 빼기', tiny: small }) + '<b>' + n + '</b>' +
+        ui.btn(key + ':+', '+', { label: label + ' 하나 더하기', tiny: small }) + '</span>';
+    },
+    // 끼어드는 물음 창 (추가 상품 권유 등): 큰 버튼 하나, 작은 글씨 버튼 하나
+    popup: function (title, text, big, small) {
+      return '<div class="k-body k-pop"><div class="k-pop-card"><p class="k-title">' + title + '</p>' +
+        (text ? '<p class="k-text">' + text + '</p>' : '') +
+        ui.btn(big[0], big[1], { cls: 'primary big' }) +
+        ui.btn(small[0], small[1], { cls: 'link', tiny: true }) + '</div></div>';
     },
     keypad: function (opts) {
       opts = opts || {};
@@ -177,9 +302,43 @@
     },
   };
 
+  // ---------- 단계 도우미 ----------
+  // 여러 개 중 하나 고르기: map = { 버튼이름: 값 }. 정답은 지금 미션의 값.
+  function pick(key, map) {
+    return {
+      target: function (s) {
+        const want = JSON.stringify(s.m[key]);
+        return Object.keys(map).find(function (a) { return JSON.stringify(map[a]) === want; });
+      },
+      choose: function (a) { return Object.prototype.hasOwnProperty.call(map, a); },
+      set: function (a, s) { s[key] = map[a]; },
+    };
+  }
+  // − 숫자 + 로 미션의 수만큼 맞추고 next 를 누르는 단계
+  function countStep(o) {
+    const min = o.min == null ? 1 : o.min, max = o.max == null ? 9 : o.max;
+    function goal(s) { return s.m[o.key] == null ? o.base : s.m[o.key]; }
+    function target(s) {
+      const want = goal(s);
+      return s[o.key] < want ? o.key + ':+' : s[o.key] > want ? o.key + ':-' : o.next;
+    }
+    return {
+      say: o.say, ask: o.ask, print: o.print, wrong: o.wrong,
+      target: target,
+      choose: function (a) { return a === o.key + ':+' || a === o.key + ':-' || a === o.next; },
+      apply: function (a, s) {
+        if (a === o.key + ':+') s[o.key] = Math.min(max, s[o.key] + 1);
+        else if (a === o.key + ':-') s[o.key] = Math.max(min, s[o.key] - 1);
+        else { s._next = true; if (o.onNext) o.onNext(s); }
+      },
+      done: function (s) { const d = !!s._next; delete s._next; return d; },
+    };
+  }
+
   // ---------- 연습 실행 ----------
   let P = null;          // 지금 연습
   let mode = 'guided';   // guided: 따라 하기 / solo: 혼자 해보기
+  let missionIndex = 0;
   let state = null;
   let stepIndex = 0;
   let wrongInStep = 0;
@@ -188,40 +347,58 @@
   let finished = false;
   let showHintOnce = false;
   let doneTimer = 0;
-  let noRecord = false; // 자동 점검 때는 기록하지 않음
+  let undoSnap = null;   // 따라 하기에서 다른 것을 골라 화면이 바뀌었을 때, 돌아갈 상태
+  let noRecord = false;  // 자동 점검 때는 기록하지 않음
   let els = {};
 
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
   function resolve(v) { return typeof v === 'function' ? v(state) : v; }
   function currentStep() { return P.steps[stepIndex]; }
   function currentTarget() { const s = currentStep(); return s ? resolve(s.target) : null; }
+  function mission() { return missionsOf(P)[missionIndex]; }
+  function skipAhead() {
+    while (stepIndex < P.steps.length && P.steps[stepIndex].skip && P.steps[stepIndex].skip(state)) stepIndex++;
+  }
+  function stepsLeft() {
+    let n = 0;
+    for (let i = stepIndex; i < P.steps.length; i++) if (!(P.steps[i].skip && i > stepIndex && P.steps[i].skip(state))) n++;
+    return n;
+  }
 
-  function start(id, m) {
+  function start(id, m, mi) {
     P = byId[id];
     if (!P) { location.href = 'index.html'; return; }
     mode = m === 'solo' ? 'solo' : 'guided';
+    missionIndex = mode === 'solo' ? Math.max(0, Math.min(missionsOf(P).length - 1, mi || 0)) : 0;
     ui.mark = (P.place || P.title).charAt(0);
     state = P.init();
-    stepIndex = 0; wrongInStep = 0; wrongTotal = 0; finished = false; showHintOnce = false;
+    state.m = clone(mission());
+    stepIndex = 0; wrongInStep = 0; wrongTotal = 0; finished = false; showHintOnce = false; undoSnap = null;
+    skipAhead();
     startedAt = Date.now();
     document.title = P.title + ' 연습 — 디지털 연습장';
     els.title.textContent = P.title;
     els.device.classList.toggle('phone', P.device === 'phone');
-    els.banner.textContent = P.banner || '연습용 화면이에요. 여기서 누른 것은 진짜로 되지 않아요.';
+    els.bannerText.textContent = P.banner || '연습용 화면이에요. 여기서 누른 것은 진짜로 되지 않아요.';
     const t = P.theme || {};
     els.screen.style.setProperty('--brand', t.brand || '#2f5d9e');
     els.screen.style.setProperty('--brand-ink', t.ink || '#ffffff');
     els.screen.style.setProperty('--brand-soft', t.soft || '#eaf0f8');
     els.modeBadge.textContent = mode === 'solo' ? '혼자 해보기' : '따라 하기';
     els.modeBadge.classList.toggle('solo', mode === 'solo');
+    els.mission.hidden = mode !== 'solo';
+    if (mode === 'solo') els.mission.innerHTML = icon('flag') + '<span><b>미션</b> ' + esc(mission().text) + '</span>';
     clearTimeout(doneTimer);
     els.done.hidden = true;
     els.start.hidden = true;
+    resetTimer();
     render();
     showStep(true);
   }
 
   function render() {
     els.screen.innerHTML = P.render(state, ui);
+    els.screen.appendChild(els.warn);
     els.screen.appendChild(els.ring);
     els.screen.appendChild(els.tag);
     positionHint();
@@ -230,9 +407,9 @@
   function showStep(speakIt, extra) {
     const s = currentStep();
     if (!s) return;
-    const say = resolve(s.say);
-    els.count.textContent = (stepIndex + 1) + ' / ' + P.steps.length + ' 단계';
-    els.bar.style.width = Math.round(stepIndex / P.steps.length * 100) + '%';
+    const say = resolve(mode === 'solo' && s.ask ? s.ask : s.say);
+    els.count.textContent = (stepIndex + 1) + ' / ' + (stepIndex + stepsLeft()) + ' 단계';
+    els.bar.style.width = Math.round(stepIndex / (stepIndex + stepsLeft()) * 100) + '%';
     els.say.innerHTML = say;
     els.sub.className = 'say-sub';
     els.sub.innerHTML = '';
@@ -241,18 +418,32 @@
       els.sub.className = 'say-sub default';
     }
     if (extra) { els.sub.className = 'say-sub soft'; els.sub.innerHTML = extra; }
+    if (undoSnap) {
+      // 다른 것을 눌러 화면이 넘어갔을 때는 다음 단계 안내 대신 '되돌리기'만 알려 준다
+      els.say.innerHTML = '괜찮아요, 다시 해 볼까요?';
+      els.sub.className = 'say-sub soft';
+      els.sub.innerHTML = extra && extra.indexOf('되돌리기') >= 0 && extra.indexOf('괜찮아요, 다시') !== 0 ? extra : '다른 것을 눌러서 화면이 넘어갔어요. ‘↩ 되돌리기’를 누르면 바로 전 화면으로 돌아가요.';
+    }
     els.hintBtn.hidden = !(mode === 'solo' && wrongInStep >= 3);
+    els.undo.hidden = !undoSnap;
+    els.undo.classList.toggle('attention', !!undoSnap);
     positionHint(true);
     if (speakIt) speak(say);
   }
 
   function hintVisible() { return mode === 'guided' || showHintOnce; }
 
+  function hideHint() { els.ring.classList.remove('on'); els.tag.classList.remove('on'); }
   function positionHint(scroll) {
-    if (!P || finished) { els.ring.classList.remove('on'); els.tag.classList.remove('on'); return; }
-    const target = currentTarget();
-    const el = target && els.screen.querySelector('[data-act="' + cssEsc(target) + '"]');
-    if (!el || !hintVisible()) { els.ring.classList.remove('on'); els.tag.classList.remove('on'); return; }
+    if (!P || finished || !els.ring) { if (els.ring) hideHint(); return; }
+    let el;
+    if (warnOn) el = els.warn.querySelector('[data-sys]');   // 시간 경고 창이 떠 있으면 '계속하기'
+    else if (undoSnap) el = null;                             // 되돌리기를 기다리는 중
+    else {
+      const target = currentTarget();
+      el = target && els.screen.querySelector('[data-act="' + cssEsc(target) + '"]');
+    }
+    if (!el || !hintVisible()) { hideHint(); return; }
     if (scroll) {
       // 휴대폰에서는 안내 칸이 위에 붙어 있으니, 그 아래 남은 곳의 가운데로 버튼을 데려온다
       const r = el.getBoundingClientRect();
@@ -273,7 +464,6 @@
       width: (r.width + pad * 2) + 'px', height: (r.height + pad * 2) + 'px',
     });
     els.ring.classList.add('on');
-    // '여기!' 표시는 버튼 위쪽, 공간이 없으면 아래쪽
     els.tag.textContent = '여기';
     els.tag.classList.add('on');
     // 테두리 오른쪽 위 모서리에 걸쳐 둔다 (위 글씨를 덜 가리게)
@@ -282,41 +472,77 @@
     if (top < 2) top = r.bottom - sr.top + pad - tagH / 2;
     let left = r.right - sr.left - (els.tag.offsetWidth || 80) + 4;
     left = Math.max(4, Math.min(left, sr.width - (els.tag.offsetWidth || 80) - 4));
-    Object.assign(els.tag.style, { left: left + 'px', top: top + 'px' });
+    Object.assign(els.tag.style, { left: left + 'px', top: (top + els.screen.scrollTop) + 'px' });
   }
   function cssEsc(s) { return window.CSS && CSS.escape ? CSS.escape(s) : s.replace(/"/g, '\\"'); }
 
   function onScreenClick(ev) {
     if (finished) return;
+    if (ev.target.closest('[data-sys]')) {   // 시간 경고 창의 '계속하기'
+      resetTimer();
+      showStep(false, mode === 'guided' ? '잘했어요! 시간이 다시 늘어났어요. 이어서 해 볼까요?' : null);
+      return;
+    }
     const el = ev.target.closest('[data-act]');
     if (!el || !els.screen.contains(el) || el.disabled) return;
+    if (warnOn) {
+      showStep(false, '먼저 ‘계속하기’를 눌러 주세요. 그래야 이어서 할 수 있어요.');
+      speak(els.sub.textContent);
+      return;
+    }
+    resetTimer(); // 화면을 누르면 시간이 다시 처음부터 (진짜 기계처럼)
     act(el.dataset.act, el.dataset.free === '1', el);
+  }
+
+  function shake(el) { if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); } }
+
+  function proceed(s, name) {
+    const sayBefore = resolve(mode === 'solo' && s.ask ? s.ask : s.say);
+    if (s.apply) s.apply(name, state);
+    if (s.choose && s.set) s.set(name, state);
+    const doneNow = s.done ? s.done(state) : true;
+    if (doneNow) {
+      stepIndex++; wrongInStep = 0; showHintOnce = false;
+      skipAhead();
+      render();
+      if (stepIndex >= P.steps.length) { finish(); return; }
+      showStep(true);
+    } else {
+      render();
+      // 단계 안에서 생긴 일 알려 주기 (예: 숫자를 잘못 넣음)
+      const note = s.note ? s.note(state) : null;
+      if (note) {
+        if (note.wrong) { wrongInStep++; wrongTotal++; }
+        showStep(false, note.msg);
+        speak(note.msg);
+      } else {
+        // 한 단계 안에서 다음 할 일이 바뀌면 (예: '바꾸기' → '치즈스틱') 새 안내를 읽어 준다
+        showStep(resolve(mode === 'solo' && s.ask ? s.ask : s.say) !== sayBefore);
+      }
+    }
   }
 
   function act(name, free, el) {
     const s = currentStep();
     if (!s) return;
+    if (undoSnap) {
+      shake(el);
+      showStep(false, '먼저 ‘↩ 되돌리기’를 눌러 바로 전으로 돌아가요.');
+      speak(els.sub.textContent);
+      return;
+    }
     const ok = s.accept ? s.accept(name, state) : name === resolve(s.target);
-    if (ok) {
-      if (s.apply) s.apply(name, state);
-      const doneNow = s.done ? s.done(state) : true;
-      if (doneNow) {
-        stepIndex++; wrongInStep = 0; showHintOnce = false;
-        render();
-        if (stepIndex >= P.steps.length) { finish(); return; }
-        showStep(true);
-      } else {
-        render();
-        // 단계 안에서 생긴 일 알려 주기 (예: 숫자를 잘못 넣음)
-        const note = s.note ? s.note(state) : null;
-        if (note) {
-          if (note.wrong) { wrongInStep++; wrongTotal++; }
-          showStep(false, note.msg);
-          speak(note.msg);
-        } else {
-          showStep(false);
-        }
-      }
+    const alt = !ok && s.choose ? s.choose(name, state) : false;
+    if (ok || (alt && mode === 'solo')) { proceed(s, name); return; }
+    if (alt) {
+      // 따라 하기에서 미션과 다른 것을 골랐다: 진짜 기계처럼 화면은 넘어가고, 되돌리기로 돌아온다
+      wrongInStep++; wrongTotal++;
+      const snap = { state: clone(state), step: stepIndex };
+      proceed(s, name);
+      if (finished) return;
+      undoSnap = snap;
+      showStep(false);
+      speak(els.say.textContent + ' ' + els.sub.textContent);
       return;
     }
     if (free && P.onFree) {
@@ -332,13 +558,13 @@
     }
     // 틀렸을 때: 다그치지 않고 살며시
     wrongInStep++; wrongTotal++;
-    if (el) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
+    shake(el);
     const custom = s.wrong ? s.wrong(name, state) : null;
     let msg;
     if (mode === 'guided') {
-      msg = custom || '괜찮아요, 다시 해 봐요. 노란 테두리가 있는 곳을 눌러 보세요.';
+      msg = '괜찮아요, 다시 해 볼까요? ' + (custom || '노란 테두리가 있는 곳을 눌러 보세요.');
     } else if (wrongInStep >= 3) {
-      msg = '천천히 해도 괜찮아요. 어려우면 💡 ‘힌트 보기’ 버튼을 눌러 보세요.';
+      msg = '천천히 해도 괜찮아요. 어려우면 ‘힌트 보기’ 버튼을 눌러 보세요.';
     } else {
       msg = custom || '괜찮아요. 천천히 다시 찾아보세요.';
     }
@@ -346,66 +572,173 @@
     speak(msg);
   }
 
+  function undo() {
+    if (!undoSnap || finished) return;
+    state = undoSnap.state; stepIndex = undoSnap.step; undoSnap = null;
+    render();
+    const msg = mode === 'guided' ? '되돌렸어요. 이제 노란 테두리가 있는 곳을 눌러 보세요.' : '되돌렸어요.';
+    showStep(false, msg);
+    speak(msg);
+  }
+
+  // 혼자 해보기: 미션과 다른 곳 찾기
+  function missionDiffs() {
+    const m = state.m;
+    return (P.check || []).filter(function (c) {
+      if (!(c.key in m)) return false;
+      const got = c.get ? c.get(state) : state[c.key];
+      return JSON.stringify(got) !== JSON.stringify(m[c.key]);
+    }).map(function (c) {
+      const got = c.get ? c.get(state) : state[c.key];
+      return { label: c.label, want: c.show(m[c.key]), got: c.show(got) };
+    });
+  }
+
   function finish() {
     finished = true;
+    stopTimer();
     els.bar.style.width = '100%';
     els.count.textContent = '다 했어요!';
     els.say.innerHTML = '끝까지 해내셨어요!';
     els.sub.innerHTML = '';
     els.hintBtn.hidden = true;
+    els.undo.hidden = true;
     positionHint();
     const secs = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
-    const rec = noRecord ? { guided: 1, solo: 0 } : saveRecord(P.id, mode, secs);
+    const diffs = mode === 'solo' ? missionDiffs() : [];
+    const success = diffs.length === 0;
+    lastResult = { diffs: diffs, success: success };
+    const rec = noRecord ? { guided: 1, solo: 0 } : saveRecord(P.id, mode, secs, mission().id, success);
     const mins = Math.floor(secs / 60), rest = secs % 60;
-    els.doneTitle.textContent = P.title + ' 연습을 끝까지 해냈어요!';
+    els.doneTitle.textContent = mode === 'solo' ? (success ? '미션 성공!' : '끝까지 해냈어요!') : P.title + ' 연습을 끝까지 해냈어요!';
     els.doneStats.innerHTML =
       '<div>걸린 시간<b>' + (mins ? mins + '분 ' : '') + rest + '초</b></div>' +
       '<div>다시 해 본 횟수<b>' + wrongTotal + '번</b></div>' +
       '<div>이 연습 완료<b>' + ((rec.guided || 0) + (rec.solo || 0)) + '번째</b></div>';
-    els.doneMsg.textContent = mode === 'solo'
-      ? '힌트 없이 혼자 해냈어요. 이제 진짜 기계 앞에서도 할 수 있어요.'
-      : '잘하셨어요! 다음에는 ‘혼자 해보기’로 힌트 없이 도전해 보세요.';
-    els.doneSolo.hidden = mode === 'solo';
+    if (mode === 'solo' && !success) {
+      els.doneMsg.textContent = '미션과 조금 다르게 고른 곳이 있어요. 괜찮아요, 아래만 다시 보면 돼요.';
+      els.doneDiffs.innerHTML = '<p class="diff-head">미션과 다른 곳</p><ul>' + diffs.map(function (d) {
+        return '<li><b>' + esc(d.label) + '</b><span>미션: ' + esc(d.want) + '</span><span>고른 것: ' + esc(d.got) + '</span></li>';
+      }).join('') + '</ul>';
+    } else if (mode === 'solo') {
+      els.doneMsg.textContent = '‘' + mission().title + '’ 미션을 힌트 없이 그대로 해냈어요. 이제 진짜 기계 앞에서도 할 수 있어요.';
+      els.doneDiffs.innerHTML = '';
+    } else {
+      els.doneMsg.textContent = '잘하셨어요! 다음에는 ‘혼자 해보기’로 미션에 도전해 보세요.';
+      els.doneDiffs.innerHTML = '';
+    }
+    const check = document.querySelector('.done-check');
+    if (check) check.style.display = success ? '' : 'none';
+    els.doneAgain.lastChild.textContent = mode === 'solo' ? '같은 미션 다시 하기' : '한 번 더 하기';
+    els.doneSolo.textContent = mode === 'solo' ? '다른 미션 고르기' : '혼자 해보기로 도전';
     doneTimer = setTimeout(function () {
       els.done.hidden = false;
       els.doneAgain.focus();
-      speak('축하해요! ' + els.doneTitle.textContent + ' ' + els.doneMsg.textContent);
+      speak((success ? '축하해요! ' : '') + els.doneTitle.textContent + ' ' + els.doneMsg.textContent +
+        (diffs.length ? ' ' + diffs.map(function (d) { return d.label + '은 미션에서 ' + d.want + '인데, ' + d.got + '을 골랐어요.'; }).join(' ') : ''));
     }, 700);
   }
+  let lastResult = null;
 
+  // ---------- 남은 시간 (키오스크처럼) ----------
+  // 혼자 해보기: 0초가 되면 처음 화면으로. 따라 하기: 경고만 보여 주고 기다려 준다.
+  const fast = query.get('fast') === '1';
+  let timeLeft = 0, timerId = 0, warnOn = false;
+  function timerLimit() { return P && P.timer ? (fast ? 25 : P.timer) : 0; }
+  function warnAt() { return fast ? 10 : 20; }
+  function resetTimer() {
+    if (!els.timer) return;
+    timeLeft = timerLimit();
+    setWarn(false);
+    paintTimer();
+    if (timeLeft && !timerId) timerId = setInterval(tick, 1000);
+  }
+  function stopTimer() { clearInterval(timerId); timerId = 0; setWarn(false); paintTimer(); }
+  function paintTimer() {
+    if (!els.timer) return;
+    els.timer.hidden = !timerLimit() || finished;
+    els.timerNum.textContent = timeLeft;
+    els.warnNum.textContent = timeLeft;
+    els.timer.classList.toggle('low', timeLeft <= warnAt());
+  }
+  function paused() {
+    return !P || finished || !timerLimit() || !els.start.hidden || !els.done.hidden || document.hidden;
+  }
+  function tick(force) {
+    if (force ? (!P || finished || !timerLimit()) : paused()) return;
+    if (timeLeft > 0) timeLeft--;
+    paintTimer();
+    if (timeLeft <= warnAt() && !warnOn) setWarn(true);
+    if (timeLeft === 0 && mode === 'solo') timeOut();
+  }
+  function setWarn(on) {
+    const was = warnOn;
+    warnOn = !!on;
+    if (!els.warn) return;
+    els.warn.hidden = !warnOn;
+    if (warnOn && !was) {
+      const msg = mode === 'guided'
+        ? '‘시간이 얼마 남지 않았어요’ 창이 떴어요. 진짜 기계는 시간이 다 되면 처음 화면으로 돌아가요. 연습에서는 기다려 줄게요. ‘계속하기’를 눌러요.'
+        : '시간이 얼마 남지 않았대요. 계속하려면 ‘계속하기’를 눌러요.';
+      els.sub.className = 'say-sub soft';
+      els.sub.innerHTML = msg;
+      speak(msg);
+    }
+    positionHint();
+  }
+  function timeOut() {
+    const mi = missionIndex;
+    start(P.id, 'solo', mi);
+    const msg = '시간이 지나서 처음 화면으로 돌아갔어요. 진짜 기계도 이래요. 괜찮아요, 처음부터 다시 해 봐요.';
+    showStep(false, msg);
+    speak(msg);
+  }
 
   // ---------- 연습 페이지 띄우기 ----------
   function mountPractice() {
-    const q = new URLSearchParams(location.search);
-    const id = q.get('id');
-    const m = q.get('mode');
+    const id = query.get('id');
+    const m = query.get('mode');
     els = {
       title: document.getElementById('p-title'),
       device: document.getElementById('device'),
-      banner: document.getElementById('banner'),
+      bannerText: document.getElementById('banner-text'),
+      timer: document.getElementById('timer'),
+      timerNum: document.getElementById('timer-num'),
       screen: document.getElementById('screen'),
       count: document.getElementById('step-count'),
       bar: document.getElementById('bar'),
       say: document.getElementById('say'),
       sub: document.getElementById('say-sub'),
+      mission: document.getElementById('mission'),
       modeBadge: document.getElementById('mode-badge'),
       hintBtn: document.getElementById('hint-btn'),
+      undo: document.getElementById('undo'),
       start: document.getElementById('start'),
       done: document.getElementById('done'),
       doneTitle: document.getElementById('done-title'),
       doneStats: document.getElementById('done-stats'),
       doneMsg: document.getElementById('done-msg'),
+      doneDiffs: document.getElementById('done-diffs'),
       doneAgain: document.getElementById('done-again'),
       doneSolo: document.getElementById('done-solo'),
       ring: document.createElement('div'),
       tag: document.createElement('div'),
+      warn: document.createElement('div'),
     };
     els.ring.className = 'hint-ring';
     els.tag.className = 'hint-tag';
     els.ring.setAttribute('aria-hidden', 'true');
     els.tag.setAttribute('aria-hidden', 'true');
+    els.warn.className = 'k-timeout';
+    els.warn.hidden = true;
+    els.warn.innerHTML = '<div class="k-timeout-box" role="alertdialog" aria-label="시간 경고">' +
+      '<p class="k-title">시간이 얼마 남지 않았어요</p>' +
+      '<p class="k-text"><b class="k-timeout-num">20</b>초 뒤에 처음 화면으로 돌아가요.<br>계속하시겠어요?</p>' +
+      '<button type="button" class="k-btn primary big" data-sys="continue">계속하기</button></div>';
+    els.warnNum = els.warn.querySelector('.k-timeout-num');
     paintIcons(document);
     bindSettingButtons(document);
+    showNotices(document.querySelector('.topbar'));
 
     P = byId[id];
     if (!P) { location.replace('index.html'); return; }
@@ -414,19 +747,46 @@
     document.getElementById('start-desc').textContent = P.summary;
     document.getElementById('print-link').href = 'print.html?id=' + encodeURIComponent(P.id);
 
+    // 미션 고르기 (혼자 해보기)
+    const list = document.getElementById('mission-list');
+    list.innerHTML = missionsOf(P).map(function (ms, i) {
+      const done = ((records()[P.id] || {}).missions || {})[ms.id];
+      return '<button type="button" class="choice" data-mission="' + i + '">' + icon('flag') +
+        '<span class="txt"><strong>미션 ' + (i + 1) + ' · ' + esc(ms.title) + (done ? ' <em class="ok-chip">성공했어요</em>' : '') + '</strong><span>' + esc(ms.text) + '</span></span></button>';
+    }).join('');
+    function showModes(which) {
+      document.getElementById('stage-mode').hidden = which !== 'mode';
+      document.getElementById('stage-mission').hidden = which !== 'mission';
+      els.start.hidden = false;
+      const first = els.start.querySelector(which === 'mode' ? '[data-start="' + (m === 'solo' ? 'solo' : 'guided') + '"]' : '[data-mission]');
+      if (first) first.focus();
+    }
+    list.addEventListener('click', function (ev) {
+      const b = ev.target.closest('[data-mission]');
+      if (!b) return;
+      const i = Number(b.dataset.mission);
+      setMode('solo', missionsOf(P)[i].id);
+      start(P.id, 'solo', i);
+    });
+    document.getElementById('mission-back').addEventListener('click', function () { showModes('mode'); });
+
     els.screen.addEventListener('click', onScreenClick);
-    document.getElementById('restart').addEventListener('click', function () { start(P.id, mode); });
-    document.getElementById('repeat').addEventListener('click', function () { if (!finished) speak(els.say.innerHTML); });
+    document.getElementById('restart').addEventListener('click', function () { start(P.id, mode, missionIndex); });
+    document.getElementById('repeat').addEventListener('click', function () { if (!finished) speak(els.say.innerHTML + ' ' + els.sub.textContent); });
+    els.undo.addEventListener('click', undo);
     els.hintBtn.addEventListener('click', function () {
       showHintOnce = true; els.hintBtn.hidden = true;
       els.sub.className = 'say-sub soft'; els.sub.innerHTML = '노란 테두리가 있는 곳을 눌러 보세요.';
       positionHint(true); speak(els.sub.innerHTML);
     });
     document.querySelectorAll('[data-start]').forEach(function (b) {
-      b.addEventListener('click', function () { setMode(b.dataset.start); start(P.id, b.dataset.start); });
+      b.addEventListener('click', function () {
+        if (b.dataset.start === 'solo') { showModes('mission'); return; }
+        setMode('guided'); start(P.id, 'guided');
+      });
     });
-    els.doneAgain.addEventListener('click', function () { start(P.id, mode); });
-    els.doneSolo.addEventListener('click', function () { setMode('solo'); start(P.id, 'solo'); });
+    els.doneAgain.addEventListener('click', function () { start(P.id, mode, missionIndex); });
+    els.doneSolo.addEventListener('click', function () { els.done.hidden = true; showModes('mission'); });
     window.addEventListener('resize', function () { positionHint(); });
     els.screen.addEventListener('scroll', function () { positionHint(); }, true);
     window.addEventListener('scroll', function () { positionHint(); }, { passive: true });
@@ -434,31 +794,32 @@
     // 기계 화면을 먼저 보여 주고, 모드 고르기 창을 띄운다
     ui.mark = (P.place || P.title).charAt(0);
     state = P.init();
+    state.m = clone(missionsOf(P)[0]);
     els.screen.style.setProperty('--brand', (P.theme || {}).brand || '#2f5d9e');
     els.screen.style.setProperty('--brand-ink', (P.theme || {}).ink || '#fff');
     els.screen.style.setProperty('--brand-soft', (P.theme || {}).soft || '#eaf0f8');
     els.device.classList.toggle('phone', P.device === 'phone');
     els.screen.innerHTML = P.render(state, ui);
+    els.timer.hidden = true;
     // 브라우저는 한 번도 누르지 않은 페이지에서 소리를 못 내게 막는다.
     // 첫 화면에서 모드를 골라 들어와도 소리가 켜져 있으면 시작 창을 한 번 눌러야 첫 안내가 들린다.
-    const needTap = settings.voice && 'speechSynthesis' in window &&
+    const needTap = settings.voice && env.tts &&
       !(navigator.userActivation && navigator.userActivation.hasBeenActive);
-    if ((m === 'guided' || m === 'solo') && !needTap) {
-      start(P.id, m);
-    } else {
-      els.start.hidden = false;
-      const pick = document.querySelector('[data-start="' + (m === 'solo' ? 'solo' : 'guided') + '"]');
-      if (pick) pick.focus();
-    }
+    const mq = query.get('mission');
+    const mi = missionsOf(P).findIndex(function (x) { return x.id === mq; });
+    if (m === 'guided' && !needTap) start(P.id, 'guided');
+    else if (m === 'solo' && mi >= 0 && !needTap) start(P.id, 'solo', mi);
+    else if (m === 'solo') showModes('mission');
+    else showModes('mode');
   }
-  function setMode(m) {
+  function setMode(m, missionId) {
     try {
       const u = new URL(location.href);
       u.searchParams.set('mode', m);
+      if (missionId) u.searchParams.set('mission', missionId); else u.searchParams.delete('mission');
       history.replaceState(null, '', u.toString());
     } catch (e) { /* file:// 등에서 안 되면 무시 */ }
   }
-
 
   // 숫자판으로 정해진 숫자를 차례로 누르는 단계 (연습용 번호)
   // 진짜 기계처럼 틀린 숫자도 들어가고, '지우기'로 지워야 한다.
@@ -479,22 +840,55 @@
       },
       wrong: function (a, s) {
         if (!okSoFar(s)) return '먼저 ‘지우기’를 눌러 틀린 숫자를 지워요.';
-        return '괜찮아요. 노란 칸의 연습용 번호를 보고 ‘' + answer[s[field].length] + '’를 눌러요.';
+        return '노란 칸의 연습용 번호를 보고 ‘' + answer[s[field].length] + '’를 눌러요.';
       },
       print: print,
     };
   }
 
+  // 인쇄용: 기본 미션(첫 번째)을 따라 하기로 끝까지 갔을 때 지나는 단계들
+  function path(p) {
+    const st = p.init();
+    st.m = clone(missionsOf(p)[0]);
+    const out = [];
+    let i = 0, guard = 0;
+    function sk() { while (i < p.steps.length && p.steps[i].skip && p.steps[i].skip(st)) i++; }
+    sk();
+    while (i < p.steps.length && guard++ < 400) {
+      const s = p.steps[i];
+      const row = typeof s.print === 'function' ? s.print(st) : s.print;
+      if (row && JSON.stringify(out[out.length - 1]) !== JSON.stringify(row)) out.push(row);
+      const t = typeof s.target === 'function' ? s.target(st) : s.target;
+      if (s.apply) s.apply(t, st);
+      if (s.choose && s.set) s.set(t, st);
+      if (s.done ? s.done(st) : true) { i++; sk(); }
+    }
+    return out;
+  }
+
+  // 오프라인으로도 쓰고 홈 화면에 추가할 수 있게 (인터넷 주소로 열었을 때만)
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js').catch(function () { /* 안 되면 그냥 온라인으로 */ });
+    });
+  }
 
   window.DP = {
     icon: icon,
     paintIcons: paintIcons,
     keyStep: keyStep,
+    pick: pick,
+    countStep: countStep,
     register: register,
     practices: practices,
     byId: byId,
+    missionsOf: missionsOf,
+    path: path,
     store: store,
     settings: settings,
+    env: env,
+    soundCheck: soundCheck,
+    showNotices: showNotices,
     records: records,
     clearRecords: clearRecords,
     bindSettingButtons: bindSettingButtons,
@@ -509,9 +903,18 @@
       get step() { return stepIndex; },
       get finished() { return finished; },
       get practice() { return P; },
+      get mode() { return mode; },
+      get mission() { return P ? mission() : null; },
+      get waitingUndo() { return !!undoSnap; },
+      get warnOn() { return warnOn; },
+      get timeLeft() { return timeLeft; },
+      set timeLeft(v) { timeLeft = v + 1; tick(true); },
+      get result() { return lastResult; },
       target: currentTarget,
       act: function (name) { act(name, false, null); },
+      undo: undo,
       set noRecord(v) { noRecord = !!v; },
+      set noDebounce(v) { noDebounce = !!v; },
     },
   };
   applySettings();

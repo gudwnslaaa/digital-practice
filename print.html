@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>단계 설명 인쇄 — 디지털 연습장</title>
 <link rel="icon" href="data:,">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
   @page { size: A4 portrait; margin: 12mm; }
   * { box-sizing: border-box; }
@@ -51,7 +52,11 @@
   td.do { font-weight: 800; }
   .tips { margin-top: 3mm; border: 0.6mm dashed #000; border-radius: 3mm; padding: 2mm 4mm; }
   .tips h2 { font-size: 1em; margin: 0 0 1mm; }
-  .tips ul { margin: 0; padding-left: 1.2em; }
+  .tips ul, .tips ol { margin: 0; padding-left: 1.2em; }
+  .tips.missions { border-style: solid; border-width: 0.4mm; }
+  .extra { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin-top: 3mm; font-size: 0.9em; }
+  .extra .tips { margin-top: 0; }
+  @media screen and (max-width: 760px) { body:not(.measure) .extra { grid-template-columns: 1fr; } }
   .foot { margin-top: auto; padding-top: 2mm; font-size: 0.7em; display: flex; justify-content: space-between; gap: 4mm; }
   /* 글씨 맞추기를 잴 때는 휴대폰에서도 A4 크기로 잰다 */
   body.measure .page { width: 186mm !important; height: 273mm !important; overflow: hidden !important; padding: 0 !important; margin: 0 auto !important; }
@@ -92,28 +97,31 @@
 
   function strip(html) { return String(html).replace(/<[^>]+>/g, ''); }
   document.getElementById('pages').innerHTML = list.map(function (p) {
-    const rows = p.steps.map(function (s, i) {
-      const pr = s.print || [strip(typeof s.say === 'function' ? '' : s.say), ''];
+    const path = DP.path(p);
+    const rows = path.map(function (pr, i) {
       return '<tr><td class="n">' + (i + 1) + '</td><td class="screen">' + esc(pr[0]) + '</td><td class="do">' + esc(pr[1]) + '</td></tr>';
     }).join('');
     const tips = (p.tips || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
     return '<section class="page">' +
       '<div class="head"><span class="em" aria-hidden="true">' + DP.icon(p.id) + '</span><div><h1>' + esc(p.title) + ' 연습</h1>' +
-      '<p>가상 이름: ' + esc(p.place) + ' · ' + p.steps.length + '단계 · 모든 화면은 연습용이에요</p></div></div>' +
-      '<p class="goal">오늘의 목표: ' + esc(p.summary) + '</p>' +
+      '<p>가상 이름: ' + esc(p.place) + ' · ' + path.length + '단계 · 모든 화면은 연습용이에요</p></div></div>' +
+      '<p class="goal">따라 하기 (미션 1): ' + esc(DP.missionsOf(p)[0].text) + '</p>' +
       '<table><thead><tr><th>순서</th><th>화면에 보이는 것</th><th>할 일 (누를 곳)</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div class="extra">' +
       (tips ? '<div class="tips"><h2>알아 두면 좋아요</h2><ul>' + tips + '</ul></div>' : '') +
+      '<div class="tips missions"><h2>혼자 해보기 미션 (1번은 위 표와 같아요)</h2><ol start="2">' + DP.missionsOf(p).slice(1).map(function (m) { return '<li><b>' + esc(m.title) + '</b> — ' + esc(m.text) + '</li>'; }).join('') + '</ol></div>' +
+      '</div>' +
       '<div class="foot"><span>디지털 연습장 · 따라 하기(힌트 있음) → 혼자 해보기(힌트 없음) 순서로 연습하세요.</span><span>' + esc(url) + '</span></div>' +
       '</section>';
   }).join('');
 
-  // 내용이 A4 한 장을 넘으면 글씨를 조금씩 줄인다 (최소 12pt)
+  // 내용이 A4 한 장을 넘으면 글씨를 조금씩 줄인다 (최소 11pt)
   function fit(keep) {
     document.body.classList.add('measure');
     document.querySelectorAll('.page').forEach(function (page) {
       let pt = 15;
       page.style.fontSize = pt + 'pt';
-      while (page.scrollHeight > page.clientHeight + 1 && pt > 12) {
+      while (page.scrollHeight > page.clientHeight + 1 && pt > 11) {
         pt -= 0.5;
         page.style.fontSize = pt + 'pt';
       }

@@ -1,8 +1,11 @@
 /* 자동 점검: 연습 페이지(practice.html)에서 실행한다.
  *   const s = document.createElement('script'); s.src = 'tools/autocheck.js'; document.body.appendChild(s);
- *   → 끝나면 window.DP_CHECK 에 결과가 들어간다. (또는 practice.html?id=cafe&check=1)
- * 모든 연습을 '따라 하기'로 처음부터 끝까지 반짝이는 버튼을 실제로 눌러 보고,
- * 단계마다 화면 안 버튼 크기(56px 이상)와 글씨 대비(4.5 이상)를 잰다.
+ *   → 끝나면 window.DP_CHECK 에 결과가 들어간다.
+ * 1) 따라 하기: 반짝이는 버튼을 실제로 눌러 끝까지. 단계마다 버튼 크기(56px, 일부러 작은 버튼 빼고)·글씨 대비·글씨 크기를 잰다.
+ * 2) 혼자 해보기: 미션마다 끝까지 → '미션 성공'이 나와야 함. 반짝임이 보이면 안 됨.
+ * 3) 혼자 해보기: 일부러 미션과 다르게 하나 고르기 → 끝까지 가고 '미션과 다른 곳'이 나와야 함.
+ * 4) 따라 하기: 단계마다 틀린 버튼 먼저 → 넘어가면 안 됨 / 고를 수 있는 다른 것은 '되돌리기'로 원래대로.
+ * 5) 남은 시간 경고(따라 하기는 기다려 줌, 혼자 해보기는 0초에 처음으로), 0.4초 안 같은 버튼 두 번 무시.
  */
 (function () {
   function lum(c) {
@@ -15,8 +18,7 @@
   }
   function bgOf(el) {
     while (el && el.nodeType === 1) {
-      const c = getComputedStyle(el).backgroundColor;
-      const L = lum(c);
+      const L = lum(getComputedStyle(el).backgroundColor);
       if (L != null) return L;
       el = el.parentElement;
     }
@@ -30,98 +32,163 @@
       if (seen[b.dataset.act]) issues.push(where + ' 같은 이름 버튼 두 개 "' + b.dataset.act + '"');
       seen[b.dataset.act] = 1;
       if (!b.textContent.trim() && !b.getAttribute('aria-label')) issues.push(where + ' 글자 없는 버튼 "' + b.dataset.act + '"');
-    });
-    root.querySelectorAll('[data-act]').forEach(function (b) {
       const r = b.getBoundingClientRect();
       if (r.width === 0 && r.height === 0) return;
-      if (r.width < 55.5 || r.height < 55.5) {
-        issues.push(where + ' 작은 버튼 "' + b.dataset.act + '" ' + Math.round(r.width) + '×' + Math.round(r.height));
-      }
+      const min = b.dataset.tiny === '1' ? 33.5 : 55.5; // 일부러 작게 만든 '헷갈리는' 버튼은 34px 까지
+      if (r.width < min || r.height < min) issues.push(where + ' 작은 버튼 "' + b.dataset.act + '" ' + Math.round(r.width) + '×' + Math.round(r.height));
     });
     root.querySelectorAll('*').forEach(function (n) {
       const own = Array.prototype.some.call(n.childNodes, function (c) { return c.nodeType === 3 && c.textContent.trim(); });
       if (!own) return;
       const st = getComputedStyle(n);
-      if (st.visibility === 'hidden' || st.display === 'none') return;
+      if (st.visibility === 'hidden' || st.display === 'none' || n.closest('[hidden]')) return;
       const fg = lum(st.color);
       if (fg == null) return;
-      const op = parseFloat(st.opacity);
       const cr = ratio(fg, bgOf(n));
-      if (cr < 4.5 && !(n.closest('button') && n.closest('button').disabled) && op > 0.5) {
+      if (cr < 4.5 && !(n.closest('button') && n.closest('button').disabled) && parseFloat(st.opacity) > 0.5) {
         issues.push(where + ' 흐린 글씨 "' + n.textContent.trim().slice(0, 20) + '" 대비 ' + cr.toFixed(2));
       }
-      if (parseFloat(st.fontSize) < 14) {
-        issues.push(where + ' 작은 글씨 "' + n.textContent.trim().slice(0, 20) + '" ' + st.fontSize);
-      }
+      if (parseFloat(st.fontSize) < 14) issues.push(where + ' 작은 글씨 "' + n.textContent.trim().slice(0, 20) + '" ' + st.fontSize);
     });
   }
 
+  const D = DP.debug;
+  const screen = document.getElementById('screen');
+  function q(a) { return screen.querySelector('[data-act="' + CSS.escape(a) + '"]'); }
+  function clickTarget() { const el = q(D.target()); if (el) el.click(); return !!el; }
+  function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
   const report = { ok: [], fail: [], issues: [] };
-  DP.debug.noRecord = true;
+  D.noRecord = true;
+  D.noDebounce = true;
+
+  // 1) 따라 하기
   DP.practices.forEach(function (p) {
     DP.start(p.id, 'guided');
-    const screen = document.getElementById('screen');
     let guard = 0;
-    while (!DP.debug.finished && guard++ < 120) {
-      const where = p.id + ' ' + (DP.debug.step + 1) + '단계';
+    while (!D.finished && guard++ < 150) {
+      const where = p.id + ' ' + (D.step + 1) + '단계';
       inspect(screen, where, report.issues);
-      const t = DP.debug.target();
-      const el = t && screen.querySelector('[data-act="' + CSS.escape(t) + '"]');
-      if (!el) { report.fail.push(where + ': 반짝일 버튼 "' + t + '" 이 화면에 없음'); break; }
       if (!document.querySelector('.hint-ring.on')) report.issues.push(where + ' 반짝임 없음');
-      el.click();
+      if (!clickTarget()) { report.fail.push(where + ': 반짝일 버튼 "' + D.target() + '" 이 화면에 없음'); break; }
     }
-    if (DP.debug.finished) report.ok.push(p.id + ' (' + p.steps.length + '단계)');
-    else if (!report.fail.some(function (f) { return f.indexOf(p.id) === 0; })) report.fail.push(p.id + ': 끝나지 않음');
-  });
-  // 2) 혼자 해보기: 반짝임이 나오면 안 됨
-  DP.practices.forEach(function (p) {
-    DP.start(p.id, 'solo');
-    const screen = document.getElementById('screen');
-    let guard = 0;
-    while (!DP.debug.finished && guard++ < 120) {
-      if (document.querySelector('.hint-ring.on')) { report.issues.push(p.id + ' 혼자 해보기 ' + (DP.debug.step + 1) + '단계에 반짝임이 보임'); break; }
-      const el = screen.querySelector('[data-act="' + CSS.escape(DP.debug.target()) + '"]');
-      if (!el) { report.fail.push(p.id + ' 혼자 해보기: 버튼 없음'); break; }
-      el.click();
-    }
-    if (!DP.debug.finished) report.fail.push(p.id + ' 혼자 해보기: 끝나지 않음');
+    if (D.finished) report.ok.push(p.id + ' 따라 하기');
+    else report.fail.push(p.id + ' 따라 하기: 끝나지 않음');
   });
 
-  // 3) 단계마다 틀린 버튼을 먼저 하나 눌러 봄: 단계가 넘어가면 안 되고, 부드러운 안내가 나와야 함
+  // 2) 혼자 해보기: 미션마다 그대로 하면 성공
+  DP.practices.forEach(function (p) {
+    DP.missionsOf(p).forEach(function (m, mi) {
+      DP.start(p.id, 'solo', mi);
+      let guard = 0;
+      while (!D.finished && guard++ < 150) {
+        if (document.querySelector('.hint-ring.on')) { report.issues.push(p.id + ' ' + m.id + ' 혼자 해보기에 반짝임이 보임'); break; }
+        if (!clickTarget()) { report.fail.push(p.id + ' ' + m.id + ' 혼자: 버튼 "' + D.target() + '" 없음'); break; }
+      }
+      inspect(screen, p.id + ' ' + m.id + ' 끝', report.issues);
+      if (!D.finished) report.fail.push(p.id + ' ' + m.id + ' 혼자: 끝나지 않음');
+      else if (!D.result.success) report.fail.push(p.id + ' ' + m.id + ' 혼자: 미션대로 했는데 다르다고 나옴 ' + JSON.stringify(D.result.diffs));
+      else report.ok.push(p.id + ' ' + m.id + ' 미션 성공');
+    });
+  });
+
+  // 3) 혼자 해보기: 고르는 단계 하나를 일부러 다르게
+  DP.practices.forEach(function (p) {
+    DP.missionsOf(p).forEach(function (m, mi) {
+      DP.start(p.id, 'solo', mi);
+      let guard = 0, changed = null;
+      while (!D.finished && guard++ < 150) {
+        const s = p.steps[D.step];
+        if (!changed && s.set) {
+          const t = D.target();
+          const alt = Array.prototype.find.call(screen.querySelectorAll('[data-act]'), function (b) {
+            return !b.disabled && b.dataset.act !== t && s.choose(b.dataset.act, D.state);
+          });
+          if (alt) { changed = alt.dataset.act; alt.click(); continue; }
+        }
+        if (!clickTarget()) { report.fail.push(p.id + ' ' + m.id + ' 다르게 고른 뒤 "' + D.target() + '" 없음 (' + changed + ')'); break; }
+      }
+      if (!changed) report.issues.push(p.id + ' ' + m.id + ' 다르게 고를 곳이 없음');
+      else if (!D.finished) report.fail.push(p.id + ' ' + m.id + ' 다르게 고른 뒤 끝나지 않음');
+      else if (D.result.success) report.fail.push(p.id + ' ' + m.id + ' "' + changed + '" 를 골랐는데 미션과 같다고 나옴');
+      else {
+        if (!document.querySelector('#done-diffs li')) report.fail.push(p.id + ' ' + m.id + ' 다른 곳 목록이 안 보임');
+        report.ok.push(p.id + ' ' + m.id + ' 다른 곳 ' + D.result.diffs.length + '개 찾음');
+      }
+    });
+  });
+
+  // 4) 따라 하기: 틀린 버튼 / 고를 수 있는 다른 것 + 되돌리기
+  const undoBtn = document.getElementById('undo');
   DP.practices.forEach(function (p) {
     DP.start(p.id, 'guided');
-    const screen = document.getElementById('screen');
-    let guard = 0;
-    while (!DP.debug.finished && guard++ < 120) {
-      const step = DP.debug.step;
-      const s = p.steps[step];
-      const st = DP.debug.state;
-      const target = DP.debug.target();
-      const wrong = Array.prototype.find.call(screen.querySelectorAll('[data-act]'), function (b) {
-        const a = b.dataset.act;
-        if (b.disabled || b.dataset.free === '1' || a === target) return false;
-        return s.accept ? !s.accept(a, st) : true;
+    let guard = 0, undos = 0;
+    while (!D.finished && guard++ < 150) {
+      const step = D.step, s = p.steps[step], t = D.target();
+      const buttons = Array.prototype.filter.call(screen.querySelectorAll('[data-act]'), function (b) {
+        return !b.disabled && b.dataset.free !== '1' && b.dataset.act !== t && !(s.accept && s.accept(b.dataset.act, D.state));
       });
-      if (wrong) {
-        const before = JSON.stringify(DP.debug.state);
-        wrong.click();
-        if (DP.debug.step !== step || DP.debug.finished) report.fail.push(p.id + ' ' + (step + 1) + '단계: 틀린 "' + wrong.dataset.act + '"에 넘어감');
-        if (JSON.stringify(DP.debug.state) !== before) report.fail.push(p.id + ' ' + (step + 1) + '단계: 틀린 "' + wrong.dataset.act + '"이 상태를 바꿈');
+      const plainWrong = buttons.find(function (b) { return !(s.choose && s.choose(b.dataset.act, D.state)); });
+      const alt = buttons.find(function (b) { return s.choose && s.choose(b.dataset.act, D.state); });
+      if (plainWrong) {
+        const before = JSON.stringify(D.state);
+        plainWrong.click();
+        if (D.step !== step || D.finished) report.fail.push(p.id + ' ' + (step + 1) + '단계: 틀린 "' + plainWrong.dataset.act + '"에 넘어감');
+        if (JSON.stringify(D.state) !== before) report.fail.push(p.id + ' ' + (step + 1) + '단계: 틀린 "' + plainWrong.dataset.act + '"이 상태를 바꿈');
         const sub = document.getElementById('say-sub');
-        if (!sub.classList.contains('soft') || !sub.textContent.trim()) report.issues.push(p.id + ' ' + (step + 1) + '단계: 틀린 뒤 안내 없음');
+        if (!sub.classList.contains('soft') || sub.textContent.indexOf('괜찮아요, 다시 해 볼까요?') !== 0) report.issues.push(p.id + ' ' + (step + 1) + '단계: 틀린 뒤 "괜찮아요, 다시 해 볼까요?" 없음');
       }
-      const el = screen.querySelector('[data-act="' + CSS.escape(DP.debug.target()) + '"]');
-      if (!el) { report.fail.push(p.id + ' 오답 뒤: 버튼 없음'); break; }
-      el.click();
+      if (alt) {
+        const before = JSON.parse(JSON.stringify(D.state));
+        alt.click();
+        if (!D.finished) {
+          if (!D.waitingUndo || undoBtn.hidden) report.fail.push(p.id + ' ' + (step + 1) + '단계: 다른 것 "' + alt.dataset.act + '" 뒤 되돌리기 없음');
+          // 되돌리기 전에는 다른 버튼이 안 먹어야 함
+          const any = screen.querySelector('[data-act]:not([disabled])');
+          if (any) { const mid = JSON.stringify(D.state); any.click(); if (JSON.stringify(D.state) !== mid) report.fail.push(p.id + ' 되돌리기 전에 화면이 바뀜'); }
+          undoBtn.click(); undos++;
+          if (D.step !== step || !same(D.state, before)) report.fail.push(p.id + ' ' + (step + 1) + '단계: 되돌리기가 원래대로 안 됨');
+        } else report.fail.push(p.id + ' ' + (step + 1) + '단계: 다른 것을 골랐더니 끝나 버림');
+      }
+      if (!clickTarget()) { report.fail.push(p.id + ' 오답 뒤: "' + D.target() + '" 없음'); break; }
     }
-    if (!DP.debug.finished) report.fail.push(p.id + ' 오답 섞기: 끝나지 않음');
+    if (!D.finished) report.fail.push(p.id + ' 오답 섞기: 끝나지 않음');
+    else report.ok.push(p.id + ' 오답·되돌리기 ' + undos + '번');
   });
 
-  // 같은 문제는 한 번만
+  // 5) 남은 시간
+  DP.practices.filter(function (p) { return p.timer; }).forEach(function (p) {
+    DP.start(p.id, 'guided');
+    clickTarget();
+    D.timeLeft = 15;
+    if (!D.warnOn) report.fail.push(p.id + ' 따라 하기: 시간 경고 창이 안 뜸');
+    const ring = document.querySelector('.hint-ring.on');
+    const cont = screen.querySelector('[data-sys]');
+    if (!ring || !cont) report.fail.push(p.id + ' 따라 하기: 경고 창 "계속하기"에 반짝임 없음');
+    D.timeLeft = 0;
+    if (D.step === 0 || !D.warnOn) report.fail.push(p.id + ' 따라 하기: 0초에 기다려 주지 않음');
+    inspect(screen, p.id + ' 시간 경고', report.issues);
+    cont.click();
+    if (D.warnOn || D.timeLeft !== p.timer) report.fail.push(p.id + ' 계속하기 뒤 시간이 다시 차지 않음');
+    DP.start(p.id, 'solo', 0);
+    clickTarget(); clickTarget();
+    D.timeLeft = 0;
+    if (D.step !== 0 || D.finished) report.fail.push(p.id + ' 혼자 해보기: 0초에 처음으로 안 감');
+  });
+  report.ok.push('남은 시간 ' + DP.practices.filter(function (p) { return p.timer; }).length + '개 연습');
+
+  // 6) 손떨림: 같은 버튼 두 번 빨리 → 한 번만
+  D.noDebounce = false;
+  DP.start('delivery', 'guided');
+  ['cat:korean', 'store:kal', 'menu:kal'].forEach(function (a) { q(a).click(); });
+  // 0.4초 안의 두 번째 '+' 는 무시되어야 함 (화면이 새로 그려져도 같은 이름이면 같은 버튼)
+  q('qty:+').click(); q('qty:+').click();
+  if (D.state.qty !== 2) report.fail.push('손떨림: 0.4초 안 두 번 눌렀는데 ' + D.state.qty + '그릇');
+  else report.ok.push('손떨림 무시');
+  D.noDebounce = true;
+
   report.issues = report.issues.filter(function (v, i, a) { return a.indexOf(v) === i; });
   ['done', 'start'].forEach(function (id) { document.getElementById(id).hidden = true; });
-  // 기계 밖 버튼(위쪽 막대·안내·덮개)과 가로 넘침
   document.querySelectorAll('.tool, .choice, .btn-main, .btn-sub').forEach(function (b) {
     const r = b.getBoundingClientRect();
     if (r.width && (r.width < 55.5 || r.height < 55.5)) report.issues.push('바깥 작은 버튼 "' + b.textContent.trim().slice(0, 12) + '" ' + Math.round(r.width) + '×' + Math.round(r.height));

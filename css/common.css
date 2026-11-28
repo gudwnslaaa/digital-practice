@@ -1,29 +1,7 @@
 /* 디지털 연습장 — 공통 모양
  * 차분한 회청색 바탕, 흰 면, 얇은 선. 눈에 띄는 것은 '노란 힌트' 하나뿐.
  */
-:root {
-  --bg: #eef1f4;
-  --paper: #ffffff;
-  --ink: #121a24;
-  --ink-soft: #4b5563;
-  --line: #d7dde4;
-  --line-strong: #b9c2cc;
-  --primary: #17324d;
-  --primary-soft: #e8eef4;
-  --hi: #f2a900;
-  --ok: #1f6b47;
-  --ok-soft: #e7f2ec;
-  --device: #1e252e;
-  --tap: 56px;
-  --radius-s: 10px;
-  --radius-m: 14px;
-  --radius-l: 20px;
-  --shadow: 0 1px 2px rgba(18, 26, 36, .05), 0 8px 24px rgba(18, 26, 36, .06);
-  --font: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
-  font-size: 18px;
-}
-html[data-size="1"] { font-size: 22px; }
-html[data-size="2"] { font-size: 26px; }
+/* 색·글꼴·크기 값은 design-settings.css 에 있어요. */
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -74,8 +52,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* ---------- 연습 화면 배치 ---------- */
 .layout {
-  display: grid; gap: 20px;
-  max-width: 1180px; margin: 0 auto; padding: 20px 16px;
+  display: grid; gap: var(--space-l);
+  max-width: 1180px; margin: 0 auto; padding: var(--space-l) 16px;
 }
 @media (min-width: 1000px) {
   .layout { grid-template-columns: minmax(320px, 420px) minmax(0, 600px); justify-content: center; align-items: start; }
@@ -109,7 +87,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .say-sub { font-size: 1.05rem; margin: 10px 0 0; color: var(--ink-soft); }
 .say-sub:empty { display: none; }
 .say-sub.soft { color: var(--primary); font-weight: 600; }
-.guide-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.guide-actions { display: flex; flex-wrap: wrap; gap: var(--space-s); margin-top: 16px; }
 .guide-actions .tool { font-size: 0.95rem; }
 #hint-btn { border-color: var(--hi); background: #fff8e6; }
 @media (max-width: 999px) {
@@ -203,7 +181,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: rgba(255, 255, 255, .18); color: var(--brand-ink);
 }
 .k-top small { font-weight: 500; font-size: 0.85rem; margin-left: auto; }
-.k-body { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+.k-body { padding: 16px; flex: 1; display: flex; flex-direction: column; gap: var(--space-m); }
 .k-title { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.02em; margin: 4px 0; text-align: center; }
 .k-text { font-size: 1.05rem; margin: 0; text-align: center; color: #3d4652; }
 .k-note {
@@ -232,8 +210,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .k-btn.ghost { background: #f3f5f7; }
 .k-btn.on { border-color: var(--brand); background: var(--brand-soft); box-shadow: inset 0 0 0 1.5px var(--brand); }
 .k-btn:disabled { opacity: .42; cursor: default; }
-.k-btn.big { min-height: 96px; font-size: 1.2rem; }
-.k-grid { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.k-btn.big { min-height: var(--tap-big); font-size: 1.2rem; }
+.k-grid { display: grid; gap: var(--space-m); grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .k-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .k-grid.one { grid-template-columns: 1fr; }
 .k-row { display: flex; gap: 10px; }
@@ -242,7 +220,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .k-tabs .k-btn { flex: 1 0 auto; font-size: 1rem; padding: 6px 12px; }
 .k-bottom { margin-top: auto; display: flex; gap: 10px; padding-top: 6px; }
 .k-bottom > * { flex: 1; }
-.k-list { display: flex; flex-direction: column; gap: 8px; }
+.k-list { display: flex; flex-direction: column; gap: var(--space-s); }
 .k-line {
   display: flex; justify-content: space-between; align-items: center; gap: 8px;
   padding: 10px 12px; border: 1px solid #e1e6eb; border-radius: 12px; font-size: 1.05rem;
@@ -257,7 +235,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .k-display span { display: inline-block; white-space: nowrap; }
 .k-keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.k-keypad .k-btn { font-size: 1.5rem; font-weight: 500; min-height: 64px; }
+.k-keypad .k-btn { font-size: 1.5rem; font-weight: 500; min-height: var(--tap-key); }
 .k-ticket {
   border: 1.5px dashed #9aa4b1; border-radius: 14px; padding: 16px; text-align: center; background: #fafbfc;
 }
@@ -327,3 +305,87 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .stats div { padding: 10px 6px; font-size: 0.9rem; color: var(--ink-soft); }
 .stats div + div { border-left: 1px solid var(--line); }
 .stats b { display: block; font-size: 1.35rem; font-weight: 700; color: var(--ink); }
+
+/* ---------- 소리 안내 띠 (카카오톡 안 브라우저 등) ---------- */
+.notice {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-s) var(--space-m);
+  padding: var(--space-m) 20px; border-bottom: 1px solid var(--line);
+  background: var(--warn-soft); color: #3d2a00;
+}
+.notice p { margin: 0; flex: 1 1 18em; font-size: 1rem; font-weight: 600; line-height: 1.5; }
+.notice.soft { background: var(--primary-soft); color: var(--ink); }
+.tool.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.sound-result { margin: 10px 0 0; font-size: 1.02rem; font-weight: 600; color: var(--ok); }
+.sound-result.warn { color: var(--warn); }
+
+/* ---------- 혼자 해보기 미션 칸 ---------- */
+.mission {
+  display: flex; gap: 10px; align-items: flex-start;
+  margin: 12px 0 0; padding: 10px 12px; border-radius: var(--radius-s);
+  background: var(--primary-soft); font-size: 1rem; line-height: 1.5;
+}
+.mission .ico { margin-top: 3px; color: var(--primary); }
+.mission b { color: var(--primary); margin-right: 4px; }
+@media (max-width: 999px) { .mission { grid-column: 1 / -1; margin-top: 6px; padding: 8px 10px; font-size: .95rem; } }
+.stage-title { font-weight: 700; color: var(--ink) !important; margin-top: 14px !important; }
+.ok-chip { font-style: normal; font-size: .8rem; font-weight: 700; color: var(--ok); background: var(--ok-soft); padding: 2px 8px; border-radius: 999px; margin-left: 6px; white-space: nowrap; }
+
+/* ---------- 되돌리기 (따라 하기에서 다른 것을 골랐을 때) ---------- */
+#undo.attention {
+  border: 3px solid var(--hi); background: #fff8e6; color: var(--ink);
+  box-shadow: 0 0 0 2px #fff, 0 0 14px rgba(242, 169, 0, .55);
+  animation: hint-pulse 1.4s ease-in-out infinite;
+}
+.guide-actions #undo .lbl { display: inline; }
+@media (prefers-reduced-motion: reduce) { #undo.attention { animation: none; } }
+
+/* ---------- 남은 시간과 시간 경고 창 ---------- */
+.practice-banner { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 14px; }
+.timer { display: inline-flex; align-items: center; gap: 5px; color: #e8edf2; font-weight: 600; white-space: nowrap; }
+.timer b { font-variant-numeric: tabular-nums; min-width: 1.6em; text-align: right; }
+.timer.low { color: #ffd166; }
+.timer .ico { width: 1.1em; height: 1.1em; }
+.k-timeout {
+  position: absolute; inset: 0; z-index: 25;
+  background: rgba(13, 17, 22, .55);
+  display: grid; place-items: center; padding: 16px;
+}
+.k-timeout[hidden] { display: none !important; }
+.k-timeout-box {
+  background: #fff; border-radius: 16px; padding: 20px 18px; width: min(100%, 420px);
+  display: flex; flex-direction: column; gap: 12px; text-align: center;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .3);
+}
+.k-timeout-num { font-size: 1.3em; color: #b3261e; }
+
+/* ---------- 헷갈리는 부품: 끼어드는 권유 창, 일부러 작은 버튼 ---------- */
+.k-pop { justify-content: center; background: #eef0f3; }
+.k-pop-card {
+  background: #fff; border: 1px solid #d3d9e0; border-radius: 16px; padding: 20px 16px 12px;
+  display: flex; flex-direction: column; gap: 10px; box-shadow: 0 10px 30px rgba(18, 26, 36, .12);
+}
+.k-pop-card .em { font-size: 2.2rem; }
+.k-btn.tiny {
+  min-height: var(--tap-tiny); min-width: var(--tap-tiny);
+  padding: 2px 8px; font-size: .8rem; border-radius: 8px;
+}
+.k-btn.link { border-color: transparent; background: transparent; color: #4b5563; text-decoration: underline; text-underline-offset: 3px; align-self: center; font-weight: 500; }
+.k-qty.small { gap: 6px; }
+.k-qty.small .k-btn { width: var(--tap-tiny); font-size: 1rem; }
+.k-qty.small b { font-size: 1.1rem; min-width: 1.4em; }
+
+/* ---------- 혼자 해보기 결과: 미션과 다른 곳 ---------- */
+.diffs:empty { display: none; }
+.diffs { margin: 12px 0 4px; text-align: left; }
+.diff-head { font-weight: 700; color: var(--warn) !important; margin: 0 0 6px !important; }
+.diffs ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.diffs li {
+  background: var(--warn-soft); border-radius: var(--radius-s); padding: 10px 12px;
+  display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 1rem; color: var(--ink);
+}
+.diffs li b { flex: 1 0 100%; }
+.diffs li span { color: #4a3a12; }
+.k-line { flex-wrap: wrap; }
+.k-line-end { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.choice strong { color: var(--ink); }
+.device { z-index: 0; } /* 기계 안의 덮개·힌트가 위쪽 안내 칸 위로 올라오지 않게 */

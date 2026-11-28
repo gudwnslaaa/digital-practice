@@ -4,6 +4,9 @@
   const CATS = [['korean', '🍚', '한식'], ['chinese', '🥟', '중식'], ['chicken', '🍗', '치킨'], ['pizza', '🍕', '피자'], ['snack', '🍢', '분식'], ['cafe', '🧁', '카페']];
   function total(s) { return PRICE * s.qty + FEE; }
 
+  const req = DP.pick('req', { 'req:door': 'door', 'req:call': 'call', 'req:none': 'none' });
+  const REQ = { door: '문 앞에 두고 벨 눌러 주세요', call: '도착하면 전화 주세요', none: '요청 없음' };
+
   function render(s, ui) {
     const top = ui.top('🛵 배달모아', s.screen === 'home' ? '📍 꽃길로 12' : '');
     if (s.screen === 'home') {
@@ -74,6 +77,14 @@
       '주소가 틀리면 음식이 다른 집으로 가요. 결제 전에 주소를 꼭 확인하세요.',
       '‘결제하기’를 누르면 바로 돈이 나가요. 연습에서는 그 직전에서 멈춰요.',
     ],
+    missions: [
+      { id: 'm1', title: '칼국수 2그릇', text: '바지락 칼국수 2그릇. 부탁 말은 ‘문 앞에 두고 벨 눌러 주세요’. 결제 버튼 바로 앞까지 가요.', qty: 2, req: 'door' },
+      { id: 'm2', title: '칼국수 3그릇, 전화 부탁', text: '바지락 칼국수 3그릇. 부탁 말은 ‘도착하면 전화 주세요’. 결제 버튼 바로 앞까지 가요.', qty: 3, req: 'call' },
+    ],
+    check: [
+      { key: 'qty', label: '그릇 수', show: function (v) { return v + '그릇'; } },
+      { key: 'req', label: '부탁 말', show: function (v) { return REQ[v] || '안 고름'; } },
+    ],
     init: function () { return { screen: 'home', qty: 1, inCart: false, addrOk: false, req: null }; },
     steps: [
       { say: '휴대폰 배달 앱이에요. 칼국수를 시키려고 해요. 음식 종류 중 ‘한식’을 눌러요.', target: 'cat:korean',
@@ -88,10 +99,11 @@
         apply: function (a, s) { s.screen = 'option'; },
         wrong: function (a) { return a.indexOf('menu:') === 0 ? '오늘은 ‘바지락 칼국수’를 시켜 볼게요.' : null; },
         print: ['메뉴 목록과 값. 위에 최소 주문 금액·배달비.', '‘바지락 칼국수’를 누른다.'] },
-      { say: '두 그릇을 시킬 거예요. 수량 옆 ‘+’를 한 번 눌러 2로 만들어요.', target: 'qty:+',
-        apply: function (a, s) { s.qty = 2; }, print: ['메뉴 사진과 수량 − 1 +.', '‘+’를 눌러 2그릇으로 만든다.'] },
-      { say: '2그릇이 됐어요. 아래 ‘장바구니에 담기’를 눌러요.', target: 'add',
-        apply: function (a, s) { s.inCart = true; s.screen = 'store'; }, print: ['수량 2, 아래 ‘18,000원 장바구니에 담기’.', '‘장바구니에 담기’를 누른다.'] },
+      Object.assign(DP.countStep({ key: 'qty', next: 'add', base: 1,
+        say: function (s) { return s.qty < 2 ? '두 그릇을 시킬 거예요. 수량 옆 ‘+’를 한 번 눌러 2로 만들어요.' : '2그릇이 됐어요. 아래 ‘장바구니에 담기’를 눌러요.'; },
+        ask: '그릇 수를 미션대로 맞추고 ‘장바구니에 담기’를 눌러요.',
+        onNext: function (s) { s.inCart = true; s.screen = 'store'; } }), {
+        print: function (s) { return s.qty < 2 ? ['메뉴 사진과 수량 − 1 +.', '‘+’를 눌러 2그릇으로 만든다.'] : ['수량 2, 아래 ‘18,000원 장바구니에 담기’.', '‘장바구니에 담기’를 누른다.']; } }),
       { say: '가게 화면 아래에 ‘장바구니 보기’가 생겼어요. 눌러 보세요.', target: 'cart',
         apply: function (a, s) { s.screen = 'cart'; }, print: ['가게 메뉴 화면, 맨 아래 ‘장바구니 보기(2개)’.', '‘장바구니 보기’를 누른다.'] },
       { say: '음식값에 배달비 2,000원이 더해졌어요. ‘주문하러 가기’를 눌러요.', target: 'checkout',
@@ -100,9 +112,8 @@
         apply: function (a, s) { s.addrOk = true; },
         wrong: function (a) { return a === 'addr-change' ? '주소가 틀렸을 땐 ‘바꿀래요’를 눌러 고쳐요. 연습에서는 주소가 맞으니 ‘맞아요’를 눌러요.' : null; },
         print: ['배달 주소와 ‘이 주소가 맞나요? 바꿀래요 / 맞아요’.', '주소를 소리 내어 읽고, 맞으면 ‘맞아요’를 누른다.'] },
-      { say: '배달 기사님께 부탁할 말을 골라요. ‘문 앞에 두고 벨 눌러 주세요’를 눌러요.', target: 'req:door',
-        accept: function (a) { return a.indexOf('req:') === 0; },
-        apply: function (a, s) { s.req = a.slice(4); },
+      { say: '배달 기사님께 부탁할 말을 골라요. ‘문 앞에 두고 벨 눌러 주세요’를 눌러요.', ask: '배달 기사님께 부탁할 말을 미션대로 골라요.',
+        target: req.target, choose: req.choose, set: req.set,
         print: ['부탁할 말 세 가지.', '원하는 것을 하나 누른다 (예: 문 앞에 두고 벨).'] },
       { say: '맨 아래 금액을 확인해요. 진짜 앱이라면 이제 ‘결제하기’를 눌러요. 연습에서는 눌러도 돈이 나가지 않아요.', target: 'pay',
         apply: function (a, s) { s.screen = 'stop'; },
