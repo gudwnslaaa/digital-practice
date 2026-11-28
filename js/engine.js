@@ -108,6 +108,9 @@
     solo: '<circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5a7 7 0 0 1 14 0"/>',
     flag: '<path d="M5 21V4"/><path d="M5 4.5h11l-2 4 2 4H5"/>',
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    smishing: '<path d="M4.5 5.5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4.5 3.5v-3.5h-1a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M12 8.5v3.5M12 14.5h.01"/>',
+    swap: '<path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/>',
+    sms: '<path d="M4.5 5.5h15a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H10l-4.5 3.5v-3.5h-1a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1z"/><path d="M8 10h8M8 13h5"/>',
     clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
     qr: '<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 20.5h1M20.5 14v1"/>',
     copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>',
@@ -124,7 +127,7 @@
     civil: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
   };
   function icon(name, cls) {
-    return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
+    return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || ICONS[String(name).replace(/-b$/, '')] || '') + '</svg>';
   }
   function paintIcons(root) {
     root.querySelectorAll('i[data-ico]').forEach(function (n) { n.outerHTML = icon(n.dataset.ico); });
@@ -547,9 +550,13 @@
     }
     if (free && P.onFree) {
       // 둘러보기: 화면만 바뀌고 틀린 것으로 세지 않음
-      P.onFree(name, state);
+      // onFree 가 문장을 돌려주면 그 안내를 보여 준다 (예: 가짜 링크를 눌렀을 때)
+      const freeMsg = P.onFree(name, state);
       render();
-      if (mode === 'guided') {
+      if (typeof freeMsg === 'string') {
+        showStep(false, freeMsg);
+        speak(freeMsg);
+      } else if (mode === 'guided') {
         showStep(false, '좋아요, 둘러보셔도 괜찮아요. 노란 테두리가 있는 곳으로 가 볼까요?');
       } else {
         showStep(false);
@@ -631,6 +638,13 @@
     if (check) check.style.display = success ? '' : 'none';
     els.doneAgain.lastChild.textContent = mode === 'solo' ? '같은 미션 다시 하기' : '한 번 더 하기';
     els.doneSolo.textContent = mode === 'solo' ? '다른 미션 고르기' : '혼자 해보기로 도전';
+    // A형 기계로 혼자 해보기를 끝냈으면, 화면 배치가 다른 B형 기계를 권한다
+    const other = practices.find(function (x) { return x.variantOf === P.id; });
+    if (els.doneOther) {
+      els.doneOther.hidden = !(mode === 'solo' && other);
+      if (other) els.doneOther.href = 'practice.html?id=' + encodeURIComponent(other.id) + '&mode=solo&mission=' + encodeURIComponent(mission().id);
+      if (other && mode === 'solo') els.doneMsg.textContent += ' 버튼 자리가 다른 기계(' + other.place + ')로도 같은 미션을 해 볼까요?';
+    }
     doneTimer = setTimeout(function () {
       els.done.hidden = false;
       els.doneAgain.focus();
@@ -721,6 +735,7 @@
       doneDiffs: document.getElementById('done-diffs'),
       doneAgain: document.getElementById('done-again'),
       doneSolo: document.getElementById('done-solo'),
+      doneOther: document.getElementById('done-other'),
       ring: document.createElement('div'),
       tag: document.createElement('div'),
       warn: document.createElement('div'),
