@@ -69,11 +69,16 @@
     set size(v) { store.set('size', v); applySettings(); },
     get voice() { return store.get('voice', true); },
     set voice(v) { store.set('voice', !!v); applySettings(); },
+    get slow() { return store.get('slow', false); },          // 말 빠르기: 천천히
+    set slow(v) { store.set('slow', !!v); applySettings(); },
   };
   function applySettings() {
     document.documentElement.dataset.size = String(settings.size);
     document.querySelectorAll('[data-size-btn]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(Number(b.dataset.sizeBtn) === settings.size));
+    });
+    document.querySelectorAll('[data-slow-btn]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String((b.dataset.slowBtn === '1') === settings.slow));
     });
     document.querySelectorAll('[data-voice-btn]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(settings.voice));
@@ -83,6 +88,12 @@
   function bindSettingButtons(root) {
     root.querySelectorAll('[data-size-btn]').forEach(function (b) {
       b.addEventListener('click', function () { settings.size = Number(b.dataset.sizeBtn); positionHint(); });
+    });
+    root.querySelectorAll('[data-slow-btn]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        settings.slow = b.dataset.slowBtn === '1';
+        speak(settings.slow ? '이제 천천히 말할게요.' : '보통 빠르기로 말할게요.', true);
+      });
     });
     root.querySelectorAll('[data-voice-btn]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -161,7 +172,7 @@
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(plain(text));
       u.lang = 'ko-KR';
-      u.rate = 0.9;
+      u.rate = settings.slow ? 0.72 : 0.9;
       if (koVoice) u.voice = koVoice;
       if (onstart) u.onstart = onstart;
       window.speechSynthesis.speak(u);
@@ -671,6 +682,11 @@
       if (other) els.doneOther.href = 'practice.html?id=' + encodeURIComponent(other.id) + '&mode=solo&mission=' + encodeURIComponent(mission().id);
       if (other && mode === 'solo') els.doneMsg.textContent += ' 버튼 자리가 다른 기계(' + other.place + ')로도 같은 미션을 해 볼까요?';
     }
+    if (els.doneNext) {
+      const nx = success ? nextPractice(P.id) : null;
+      els.doneNext.hidden = !nx || noRecord;
+      if (nx) { els.doneNext.href = 'practice.html?id=' + encodeURIComponent(nx.id) + '&mode=guided'; els.doneNext.lastChild.textContent = '다음 연습: ' + nx.title; }
+    }
     if (els.doneStamp) {
       const got = practices.filter(function (x) { return !x.variantOf; }).filter(function (x) {
         const all = records();
@@ -770,6 +786,7 @@
       doneSolo: document.getElementById('done-solo'),
       doneOther: document.getElementById('done-other'),
       doneStamp: document.getElementById('done-stamp'),
+      doneNext: document.getElementById('done-next'),
       demoBox: document.getElementById('demo-box'),
       demoPrev: document.getElementById('demo-prev'),
       demoNext: document.getElementById('demo-next'),
@@ -920,6 +937,26 @@
     return out;
   }
 
+  // ---------- 다음에 할 연습 추천 (쉬운 것부터) ----------
+  const ORDER = ['cafe', 'fastfood', 'cinema', 'hospital', 'atm', 'civil', 'train', 'delivery', 'smishing'];
+  function doneAny(id) {
+    const all = records();
+    return [id].concat(practices.filter(function (v) { return v.variantOf === id; }).map(function (v) { return v.id; }))
+      .some(function (k) { const r = all[k]; return !!(r && (r.guided || r.solo)); });
+  }
+  // 아직 안 한 연습 중 순서상 다음 것. 다 했으면 null
+  function nextPractice(afterId) {
+    const bases = practices.filter(function (p) { return !p.variantOf; });
+    const order = ORDER.filter(function (id) { return byId[id]; }).concat(bases.map(function (p) { return p.id; }).filter(function (id) { return ORDER.indexOf(id) < 0; }));
+    const start = afterId ? Math.max(0, order.indexOf(baseOf(byId[afterId] || {}).id || afterId)) : -1;
+    for (let k = 1; k <= order.length; k++) {
+      const id = order[(start + k + order.length) % order.length];
+      if (!doneAny(id)) return byId[id];
+    }
+    return null;
+  }
+  function baseOf(p) { return p && p.variantOf ? byId[p.variantOf] || p : p; }
+
   // ---------- 판매·운영 설정 (js/site-config.js) ----------
   const site = window.DP_SITE || { name: '디지털 연습장', orgs: {} };
   // 기관 맞춤: ?org=코드 로 한 번 열면 이 기기에 기억한다. ?org=none 이면 지운다.
@@ -966,6 +1003,8 @@
   window.DP = {
     icon: icon,
     site: site,
+    nextPractice: nextPractice,
+    doneAny: doneAny,
     org: org,
     showOrg: showOrg,
     footer: footer,
