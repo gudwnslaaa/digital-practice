@@ -1,15 +1,53 @@
 <!doctype html>
 <html lang="ko">
 <head>
+<!-- 검색 사이트 소유 확인: 받은 코드를 content 에 넣고, 그 줄 앞뒤의 주석 표시를 지우세요 -->
+<!-- <meta name="google-site-verification" content="구글코드"> -->
+<!-- <meta name="naver-site-verification" content="네이버코드"> -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>디지털 연습장</title>
-<meta name="description" content="키오스크·ATM·배달 앱·사기 문자를 설치 없이 실제처럼 미리 눌러 보는 어르신 디지털 연습 사이트. 복지관·디지털 교육 수업용.">
+<title>디지털 연습장 — 어르신 키오스크·ATM·휴대폰 사용법 무료 연습</title>
+<!-- seo:start (tools/build-guides.js 가 만듦. 고치려면 그 파일을 고치고 다시 실행) -->
+<meta name="description" content="카페·햄버거·마트 키오스크, 병원 접수·수납기, 은행 ATM, 기차표, 민원 발급기, 배달 앱, 가짜 문자 구별까지. 설치 없이 실제처럼 미리 눌러 보는 어르신 디지털 연습 사이트예요.">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://gudwnslaaa.github.io/digital-practice/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="디지털 연습장 — 키오스크를 실제처럼, 틀려도 괜찮게">
-<meta property="og:description" content="카페·햄버거·기차표·병원·ATM·민원 발급기·배달 앱·가짜 문자까지. 설치 없이 링크 하나로 연습해요.">
+<meta property="og:site_name" content="디지털 연습장">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="디지털 연습장 — 어르신 키오스크·ATM·휴대폰 사용법 무료 연습">
+<meta property="og:description" content="카페·햄버거·마트 키오스크, 병원 접수·수납기, 은행 ATM, 기차표, 민원 발급기, 배달 앱, 가짜 문자 구별까지. 설치 없이 실제처럼 미리 눌러 보는 어르신 디지털 연습 사이트예요.">
+<meta property="og:url" content="https://gudwnslaaa.github.io/digital-practice/">
 <meta property="og:image" content="https://gudwnslaaa.github.io/digital-practice/img/og.png">
+<meta property="og:image:alt" content="디지털 연습장 — 키오스크를 실제처럼, 틀려도 괜찮게">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://gudwnslaaa.github.io/digital-practice/#website",
+      "name": "디지털 연습장",
+      "alternateName": "키오스크·ATM·휴대폰을 실제처럼, 틀려도 괜찮게",
+      "url": "https://gudwnslaaa.github.io/digital-practice/",
+      "description": "카페·햄버거·마트 키오스크, 병원 접수·수납기, 은행 ATM, 기차표, 민원 발급기, 배달 앱, 가짜 문자 구별까지. 설치 없이 실제처럼 미리 눌러 보는 어르신 디지털 연습 사이트예요.",
+      "inLanguage": "ko",
+      "publisher": {
+        "@id": "https://gudwnslaaa.github.io/digital-practice/#org"
+      }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://gudwnslaaa.github.io/digital-practice/#org",
+      "name": "디지털 연습장",
+      "url": "https://gudwnslaaa.github.io/digital-practice/",
+      "logo": "https://gudwnslaaa.github.io/digital-practice/img/icon-192.png",
+      "email": "gudwnslaaa@naver.com"
+    }
+  ]
+}
+</script>
+<!-- seo:end -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%2317324d%22/%3E%3Ctext x=%2250%22 y=%2267%22 font-size=%2248%22 text-anchor=%22middle%22 fill=%22%23fff%22 font-weight=%22700%22%3E연%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/design-settings.css?v=20261203">
 <link rel="manifest" href="manifest.webmanifest">
@@ -104,6 +142,9 @@
   .sound-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 18px; }
   .sound-help { color: var(--ink-soft); font-size: 1rem; }
   .msg { font-weight: 600; color: var(--ok); margin-top: 8px; min-height: 1.5em; }
+  .card-links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; }
+  .static-list { line-height: 1.6; padding-left: 1.2em; }
+  .static-list li { margin: 8px 0; }
   @media (max-width: 520px) {
     .hero { padding-top: 24px; }
     .hero h2 { font-size: 1.75rem; }
@@ -153,7 +194,41 @@
   <a class="tool" href="certificate.html"><i data-ico="print"></i>수료증 만들기 (인쇄)</a>
 </div></div>
 
-<main id="cards"></main>
+<main id="cards">
+<!-- practice-list:start (tools/build-guides.js 가 만듦. 자바스크립트가 켜지면 이 목록을 읽어 카드로 꾸며요) -->
+<section class="group" data-group data-name="처음이라면 여기부터" data-sub="가장 쉬운 연습" data-ids="cafe">
+  <h2>처음이라면 여기부터 <small>가장 쉬운 연습</small></h2>
+  <ul class="static-list">
+    <li><a href="guide/cafe.html">카페 키오스크 사용법 연습</a> — 카페에서 따뜻한 아메리카노 큰 컵 한 잔을 주문해 봐요. 케이크 권유·포인트 적립·영수증 물음도 나와요. <a href="practice.html?id=cafe&amp;mode=guided">따라 하기</a></li>
+  </ul>
+</section>
+<section class="group" data-group data-name="가게 키오스크" data-sub="햄버거 · 영화관 · 마트" data-ids="fastfood cinema mart">
+  <h2>가게 키오스크 <small>햄버거 · 영화관 · 마트</small></h2>
+  <ul class="static-list">
+    <li><a href="guide/fastfood.html">햄버거 키오스크 사용법 연습</a> — 햄버거 세트를 포장 주문해요. 곁들임과 음료를 바꾸고, 디저트 권유와 포인트 적립 물음도 지나가요. <a href="practice.html?id=fastfood&amp;mode=guided">따라 하기</a></li>
+    <li><a href="guide/cinema.html">영화관 키오스크 사용법 연습</a> — 영화관 기계에서 오후 2시 30분 영화 표 2장을 사요. 시간과 나란한 자리 2개를 골라요. <a href="practice.html?id=cinema&amp;mode=guided">따라 하기</a></li>
+    <li><a href="guide/mart.html">마트 셀프 계산대 사용법 연습</a> — 마트 셀프 계산대에서 바코드를 찍고, 채소는 번호로 찾아 무게를 달아요. 봉투·쿠폰·영수증 물음도 지나가요. <a href="practice.html?id=mart&amp;mode=guided">따라 하기</a></li>
+  </ul>
+</section>
+<section class="group" data-group data-name="은행 · 병원 · 역 · 관공서" data-sub="" data-ids="hospital hospay atm civil train">
+  <h2>은행 · 병원 · 역 · 관공서</h2>
+  <ul class="static-list">
+    <li><a href="guide/hospital.html">병원 접수 키오스크 사용법 연습</a> — 병원 접수 기계에서 처음 온 환자(초진)로 접수해요. 주민번호 입력도 연습용 숫자로 해 봐요. <a href="practice.html?id=hospital&amp;mode=guided">따라 하기</a></li>
+    <li><a href="guide/hospay.html">병원 무인 수납기 사용법 연습</a> — 진료가 끝난 뒤 무인 수납기에서 진료비를 내요. 접수번호를 넣고, 진료비를 확인하고, 처방전 출력도 골라요. <a href="practice.html?id=hospay&amp;mode=guided">따라 하기</a></li>
+    <li><a href="guide/atm.html">은행 ATM 사용법 연습</a> — 은행 현금인출기에서 남은 돈을 확인하고 10만 원을 찾아요. 숫자는 모두 가짜예요. <a href="practice.html?id=atm&amp;mode=guided">따라 하기</a></li>
+    <li><a href="guide/civil.html">무인 민원 발급기 사용법 연습</a> — 주민센터 무인 발급기에서 주민등록 등본 1장을 뽑아요. 번호 입력과 지문 확인을 흉내 내요. <a href="practice.html?id=civil&amp;mode=guided">따라 하기</a></li>
+    <li><a href="guide/train.html">기차표 발매기 사용법 연습</a> — 역 발매기에서 내일 부산 가는 기차표를 경로 할인으로 사요. 날짜·시간·창가 자리를 골라요. <a href="practice.html?id=train&amp;mode=guided">따라 하기</a></li>
+  </ul>
+</section>
+<section class="group" data-group data-name="휴대폰" data-sub="배달 앱 · 사기 문자" data-ids="delivery smishing">
+  <h2>휴대폰 <small>배달 앱 · 사기 문자</small></h2>
+  <ul class="static-list">
+    <li><a href="guide/delivery.html">배달 앱 주문 연습</a> — 휴대폰 배달 앱으로 칼국수 2그릇을 주문해요. 주소를 확인하고, 결제 버튼 바로 앞에서 멈춰요. <a href="practice.html?id=delivery&amp;mode=guided">따라 하기</a></li>
+    <li><a href="guide/smishing.html">가짜 문자(스미싱) 구별하기 연습</a> — 휴대폰 문자함에서 택배·자녀 사칭·지원금·카드·건강보험 문자를 보고 진짜인지 가짜인지 골라요. <a href="practice.html?id=smishing&amp;mode=guided">따라 하기</a></li>
+  </ul>
+</section>
+<!-- practice-list:end -->
+</main>
 
 <div class="teacher-box">
   <section>
@@ -169,7 +244,11 @@
     <p class="msg" id="msg" aria-live="polite"></p>
   </section>
 </div>
-<footer class="site-foot" id="foot"></footer>
+<footer class="site-foot" id="foot">
+  <nav class="foot-links" aria-label="안내"><a href="index.html">처음 화면 (연습 고르기)</a><a href="intro.html">기관·강사 도입 안내</a><a href="curriculum.html">4차시 교육과정안</a><a href="teacher.html">강사용 화면</a><a href="terms.html">이용 안내·개인정보</a></nav>
+  <p>문의 <a href="mailto:gudwnslaaa@naver.com">gudwnslaaa@naver.com</a></p>
+  <p>디지털 연습장 · 화면 속 가게·기관 이름은 모두 가상이에요.</p>
+</footer>
 
 <script src="js/site-config.js?v=20261203"></script>
 <script src="js/engine.js?v=20261203"></script>
@@ -202,13 +281,11 @@
   const esc = DP.ui.esc;
   // A형 / B형(다른 기계) 고르기 — 이 기기에만 기억
   const machine = DP.store.get('machine', {});
-  // 묶음: 처음 → 가게 → 은행·병원·역·관공서 → 휴대폰. 목록에 없는 새 연습은 맨 끝 '그 밖의 연습'에.
-  const GROUPS = [
-    { name: '처음이라면 여기부터', sub: '가장 쉬운 연습', ids: ['cafe'] },
-    { name: '가게 키오스크', sub: '햄버거 · 영화관 · 마트', ids: ['fastfood', 'cinema', 'mart'] },
-    { name: '은행 · 병원 · 역 · 관공서', sub: '', ids: ['hospital', 'hospay', 'atm', 'civil', 'train'] },
-    { name: '휴대폰', sub: '배달 앱 · 사기 문자', ids: ['delivery', 'smishing'] },
-  ];
+  // 묶음은 HTML 안에 미리 넣어 둔 연습 목록(tools/build-guides.js 가 만듦)에서 읽는다.
+  // 자바스크립트는 그 목록을 카드로 꾸미기만 한다. 목록에 없는 새 연습은 맨 끝 '그 밖의 연습'에.
+  const GROUPS = Array.prototype.map.call(document.querySelectorAll('#cards [data-group]'), function (s) {
+    return { name: s.dataset.name, sub: s.dataset.sub || '', ids: s.dataset.ids.split(' ') };
+  });
   function finished(rec, id) { const r = rec[id]; return !!(r && (r.guided || r.solo)); }
   function draw() {
     const rec = DP.records();
@@ -267,7 +344,8 @@
         '<div class="card-actions">' +
         '<a class="go guided" href="' + url + '&mode=guided">따라 하기</a>' +
         '<a class="go solo" href="' + url + '&mode=solo">혼자 해보기</a></div>' +
-        '<a class="print-link" href="print.html?id=' + encodeURIComponent(p.id) + '">' + DP.icon('print') + '인쇄용 단계 설명</a>' +
+        '<p class="card-links"><a class="print-link" href="guide/' + encodeURIComponent(base.id) + '.html">' + DP.icon('print') + '사용법 글로 읽기</a>' +
+        '<a class="print-link" href="print.html?id=' + encodeURIComponent(p.id) + '">' + DP.icon('print') + '인쇄용 단계 설명</a></p>' +
         '</article>';
     }
   }

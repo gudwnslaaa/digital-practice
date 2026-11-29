@@ -1,3 +1,5 @@
+# 모든 검색로봇(구글봇·네이버 Yeti 포함)에 모든 파일(css·js 포함)을 열어 둬요.
 User-agent: *
 Allow: /
+
 Sitemap: https://gudwnslaaa.github.io/digital-practice/sitemap.xml

@@ -1,0 +1,36 @@
+/* 연습별 안내 페이지 (guide/*.html) — 자바스크립트 없이 읽는 글 페이지 */
+.g-brand { display: flex; align-items: center; gap: 10px; margin-right: auto; color: var(--ink); text-decoration: none; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.g-brand img { border-radius: 9px; flex: none; }
+.g-page { max-width: 900px; margin: 0 auto; padding: 20px 20px 40px; font-size: 1.08rem; line-height: 1.65; }
+.g-page .crumbs { font-size: 0.95rem; color: var(--ink-soft); margin: 0 0 14px; }
+.g-page .crumbs a { color: var(--primary); }
+.g-page h1 { font-size: 2rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.25; margin: 0 0 4px; }
+.g-page .lead { font-size: 1.2rem; color: var(--ink-soft); margin: 0 0 16px; }
+.g-page h2 { font-size: 1.45rem; letter-spacing: -0.02em; margin: 36px 0 10px; padding-top: 18px; border-top: 1px solid var(--line); }
+.g-page h3 { font-size: 1.15rem; margin: 20px 0 8px; }
+.g-page .facts { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 0 0 14px; }
+.g-page .facts li { background: var(--primary-soft); border-radius: var(--radius-s); padding: 6px 12px; font-size: 1rem; }
+.g-page .facts b { margin-right: 4px; }
+.g-page .sum { font-size: 1.15rem; font-weight: 600; }
+.g-page .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 6px; }
+.g-page .go {
+  display: inline-flex; align-items: center; justify-content: center; min-height: var(--tap, 56px); padding: 0 22px;
+  border-radius: var(--radius-m); font-size: 1.1rem; font-weight: 700; text-decoration: none; border: 2px solid var(--primary);
+}
+.g-page .go.guided { background: var(--primary); color: #fff; }
+.g-page .go.solo { background: var(--paper); color: var(--primary); }
+.g-page .go.plain { background: var(--paper); color: var(--ink); border-color: var(--line-strong); font-weight: 600; }
+.g-page table.steps { width: 100%; border-collapse: collapse; background: var(--paper); font-size: 1rem; }
+.g-page table.steps caption { text-align: left; color: var(--ink-soft); font-size: 0.95rem; padding: 0 0 6px; }
+.g-page table.steps th, .g-page table.steps td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+.g-page table.steps th { background: var(--primary-soft); }
+.g-page table.steps td.n { width: 3em; text-align: center; font-weight: 700; }
+.g-page ul.tips li, .g-page ol.missions li { margin: 6px 0; }
+.g-page ul.more { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; }
+.g-page ul.more a { display: inline-block; padding: 8px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-s); color: var(--ink); text-decoration: none; background: var(--paper); }
+@media (max-width: 520px) {
+  .g-page h1 { font-size: 1.6rem; }
+  .g-page table.steps { font-size: 0.95rem; }
+  .g-page table.steps th, .g-page table.steps td { padding: 6px; }
+  .g-page .go { flex: 1 1 100%; }
+}

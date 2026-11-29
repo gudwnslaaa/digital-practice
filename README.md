@@ -35,11 +35,12 @@
 - `index.html` 연습 고르기 · `practice.html?id=<연습>&mode=guided|solo[&mission=m2]` 연습 · `print.html` 인쇄 · `teacher.html` 강사용
 - `js/engine.js` 공통 틀 · `js/practices/*.js` 연습 하나씩 · `js/qr.js` QR 만들기
 - `tools/autocheck.js` 자동 점검 (연습 페이지에서 불러오면 `window.DP_CHECK` 에 결과)
+- `guide/<연습>.html` 연습별 사용법 글 (검색 노출용, 자바스크립트 없음) · `tools/build-guides.js` 가 만듦 · `css/guide.css`
 - 확인용 주소: `&fast=1` 남은 시간 25초 · `?ua=kakao-android` / `?ua=kakao-ios` 카카오톡 안내 미리 보기
 
 ## 새 연습 추가
 `js/practices/` 에 파일 하나를 만들고 `DP.register({...})` (형식은 engine.js 맨 위 설명: missions, check, steps 의 choose/ask/skip 등).
-연습을 불러오는 HTML(index·practice·print·teacher·intro·certificate·brochure)에 `<script>` 한 줄씩, `js/engine.js` 의 ORDER·첫 화면 GROUPS 에 이름, `sw.js` 의 FILES 에 한 줄 추가하고 VERSION 을 바꾼다.
+연습을 불러오는 HTML(index·practice·print·teacher·intro·certificate·brochure)에 `<script>` 한 줄씩, `js/engine.js` 의 ORDER, `tools/build-guides.js` 의 GROUPS(첫 화면 묶음)·GUIDE_SEO(검색용 제목·설명)에 이름, `sw.js` 의 FILES 에 한 줄 추가하고 VERSION 을 바꾼다. 마지막으로 `node tools/build-guides.js` 를 돌린다.
 
 ## 접근성 (2026-11-29 점검하고 고친 것)
 - **키보드만으로 끝까지**: 화면이 바뀔 때마다 초점이 맨 위로 튀어서 Tab 을 수십 번 눌러야 했던 것을 고쳤다. 이제 Tab·Enter 로 쓰는 중이면 다음에 누를 버튼(따라 하기는 노란 테두리 버튼, 되돌리기를 기다릴 때는 ‘되돌리기’, 시간 경고 때는 ‘계속하기’)으로 초점이 바로 옮겨 간다. 자동 점검이 14개 연습을 키보드 방식으로 끝까지 눌러 확인한다.
@@ -53,6 +54,18 @@
 - 파일 이름: 한 연습에만 나오는 문장은 `cafe-001` 처럼 연습 이름, 여러 연습에 나오는 문장은 `common-001`. ‘천천히 말하기’를 켜면 mp3 도 조금 느리게 튼다.
 - 문장을 고쳤거나 연습을 추가했으면 다시 뽑는다: `node tools/serve.mjs` 로 연 연습 페이지에서 `tools/collect-lines.js` 를 불러오면 `audio/lines.csv` 가 새로 저장된다(이미 있던 문장의 파일 이름은 그대로 둠). 저장은 이 컴퓨터에서만 된다.
 - 미션과 다르게 고른 곳을 읽어 주는 문장처럼 그때그때 달라지는 문장은 늘 기계 음성이다.
+
+## 검색 등록 방법 (구글·네이버)
+대표 주소(BASE)는 `js/site-config.js` 의 `publicUrl` 한 줄이다. 지금은 `https://gudwnslaaa.github.io/digital-practice/`.
+연습·문장·주소를 바꿨으면 루트에서 `node tools/build-guides.js` 를 돌린다. 연습별 안내 페이지(`guide/*.html`), 모든 페이지 머리의 제목·설명·canonical·og·robots·구조화 데이터, 첫 화면의 연습 목록, `sitemap.xml`, `robots.txt` 를 새로 만들고, 설명 길이(80~120자)·겹침·주소를 검사한다. 페이지마다 제목·설명은 이 스크립트 안의 `PAGES`·`GUIDE_SEO` 에서 고친다.
+- 검색에 내보내는 곳: 첫 화면, 도입 안내, 소개서, 교육과정안, 강사용 화면, 이용 안내, 연습별 안내 11개. 연습 화면·인쇄·수료증·404 는 `noindex,follow` (연습 화면은 안내 페이지가 대신 나온다).
+- canonical·og 주소는 늘 대표 주소를 가리켜서, 다른 곳(GitHub Pages·Cloudflare)에서 열려도 검색엔진은 대표 주소 하나로 모은다.
+
+1. **구글 서치 콘솔** (search.google.com/search-console): 속성 추가 → ‘URL 접두어’에 대표 주소 → 확인 방법 ‘HTML 태그’ → 받은 코드를 `index.html` 맨 위 `google-site-verification` 줄의 `구글코드` 자리에 넣고 그 줄의 `<!--`·`-->` 를 지운다 → 올린 뒤 ‘확인’ → ‘Sitemaps’ 에 `sitemap.xml` 제출.
+2. **네이버 서치어드바이저** (searchadvisor.naver.com): 웹마스터 도구 → 사이트 등록에 대표 주소 → ‘HTML 태그’ 확인 → `naver-site-verification` 줄에 같은 방법으로 코드 넣고 주석 풀기 → 올린 뒤 확인 → 요청 › 사이트맵 제출에 `sitemap.xml`.
+3. 확인 코드는 공개돼도 되는 값이라 그대로 커밋해도 된다.
+- 주의: `robots.txt` 는 주소의 맨 앞(도메인 바로 아래)에 있어야 검색로봇이 읽는다. 지금처럼 `github.io/digital-practice/` 아래에 있으면 읽히지 않으니 사이트맵은 위처럼 직접 제출한다. 자기 도메인이나 `*.pages.dev` 로 옮기면 그대로 읽힌다. 네이버가 하위 폴더 주소 등록을 받지 않으면 이때 옮긴 대표 주소로 등록한다.
+- 대표 주소를 옮길 때: `publicUrl` 을 새 주소로 → `node tools/build-guides.js` → 올리기 → 두 검색 사이트에 새 주소를 등록하고 사이트맵을 다시 제출.
 
 ## 고친 뒤 다시 올릴 때
 HTML 들의 `?v=20261203` 숫자와 `sw.js` 의 VERSION 을 새 날짜로 바꾼다. 그래야 전에 열어 본 휴대폰이 옛 파일과 새 파일을 섞어 쓰지 않는다.
