@@ -16,10 +16,10 @@
   }
   DP.debug.speakHook = function (line) { const p = DP.debug.practice; add(line, p ? p.id : 'common'); };
   // 엔진에 있는 늘 같은 문장
-  ['소리 안내를 켰어요.', '소리 확인이에요. 이 목소리가 들리면 연습할 준비가 끝났어요.'].forEach(function (t) { add(t, 'common'); });
+  ['소리 안내를 켰어요.', '소리 확인이에요. 이 목소리가 들리면 연습할 준비가 끝났어요.', '그만할까요? 계속하려면 ‘계속하기’, 그만하려면 ‘처음 화면으로’를 눌러요.', '이제 천천히 말할게요.', '보통 빠르기로 말할게요.'].forEach(function (t) { add(t, 'common'); });
 
   await new Promise(function (r) { const s = document.createElement('script'); s.src = 'tools/autocheck.js?' + Date.now(); s.onload = r; s.onerror = r; document.body.appendChild(s); });
-  // 혼자 해보기 미션 성공 문구까지 모으려고 미션마다 한 번 더 (완료 문구는 끝날 때 바로 받아 적음)
+  // 혼자서 해 보기 과제 성공 문구까지 모으려고 과제마다 한 번 더 (완료 문구는 끝날 때 바로 받아 적음)
   DP.debug.noRecord = true; DP.debug.noDebounce = true;
   const screen = document.getElementById('screen');
   DP.practices.forEach(function (p) {

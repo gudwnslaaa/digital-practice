@@ -49,316 +49,259 @@
 </script>
 <!-- seo:end -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%2317324d%22/%3E%3Ctext x=%2250%22 y=%2267%22 font-size=%2248%22 text-anchor=%22middle%22 fill=%22%23fff%22 font-weight=%22700%22%3E연%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/design-settings.css?v=20261203">
+<link rel="stylesheet" href="css/design-settings.css?v=20261205">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17324d">
 <link rel="apple-touch-icon" href="img/icon-192.png">
-<link rel="stylesheet" href="css/common.css?v=20261203">
+<link rel="stylesheet" href="css/common.css?v=20261205">
 <style>
   .brand-mark { width: 34px; height: 34px; border-radius: 9px; background: var(--primary); color: #fff; display: grid; place-items: center; font-size: 17px; font-weight: 700; flex: none; }
   .topbar .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
-  .topbar .brand h1 { margin: 0; order: 0; }
-  .topbar .brand { order: -1; }
+  .topbar .brand h1 { margin: 0; order: 0; flex-basis: auto; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px 8px; }
 
-  .hero { max-width: 1180px; margin: 0 auto; padding: 40px 20px 12px; }
-  .hero h2 { font-size: 2.1rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.25; margin: 0 0 10px; }
-  .hero p { font-size: 1.15rem; margin: 0; color: var(--ink-soft); max-width: 36em; }
-  .how {
-    display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 24px 0 0; padding: 16px 0 0;
-    border-top: 1px solid var(--line); list-style: none; font-size: 1.05rem; font-weight: 600;
+  /* 맨 위: 인사 한 줄 + 아주 큰 시작 버튼 (폰 첫 화면 안에 꼭 보이게) */
+  .hello { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1.4; margin: 16px 0 12px; }
+  .start-big {
+    display: flex; align-items: center; justify-content: center; gap: 12px; text-align: center;
+    min-height: 104px; padding: 14px 18px; border-radius: var(--radius-l);
+    background: var(--primary); color: #fff; text-decoration: none;
+    font-size: 1.45rem; font-weight: 700; line-height: 1.3; letter-spacing: -0.02em;
+    box-shadow: 0 6px 18px rgba(23, 50, 77, .25);
   }
-  .how li { display: flex; align-items: center; gap: 10px; }
-  .how b {
-    width: 1.8rem; height: 1.8rem; border-radius: 50%; flex: none;
-    border: 1.5px solid var(--primary); color: var(--primary);
-    display: grid; place-items: center; font-size: 0.9rem; font-weight: 700;
-  }
+  .start-big.again { background: var(--ok); box-shadow: 0 6px 18px rgba(31, 107, 71, .25); }
+  .start-big .em { font-size: 1.7rem; }
+  .start-note { font-size: 1rem; margin: 10px 0 0; }
 
-  .cards {
-    max-width: 1180px; margin: 0 auto; padding: 20px;
-    display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  /* 설정 한 칸 */
+  .settings { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 14px 16px; margin: 28px 0 0; display: grid; gap: 10px; }
+  .settings h2 { font-size: 1.3rem; margin: 0; }
+  .set-name { min-width: 5.2em !important; }
+  .set-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .set-name { font-size: 1rem; font-weight: 700; min-width: 4.6em; }
+  .settings .tool { font-size: 1rem; }
+  .sound-result { margin: 0; }
+
+  /* 연습 타일: 그림 + 이름 (+ 다 했으면 ✓도장). 한 번 누르면 그 연습으로 */
+  .group { margin: 26px 0 0; }
+  .group h2 { font-size: 1.3rem; font-weight: 700; margin: 0 0 10px; letter-spacing: -0.02em; }
+  .tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  @media (min-width: 700px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (min-width: 1000px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .tile {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    min-height: 140px; height: 100%; padding: 16px 8px; text-align: center; word-break: keep-all;
+    background: var(--paper); border: 2px solid var(--line-strong); border-radius: var(--radius-l);
+    color: var(--ink); text-decoration: none; font-size: 1.15rem; font-weight: 700; line-height: 1.3;
   }
-  .card {
-    background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-l);
-    padding: 22px; display: flex; flex-direction: column; gap: 12px;
-    box-shadow: var(--shadow);
-  }
-  .card-head { display: flex; gap: 14px; align-items: center; }
-  .card-icon {
-    width: 3.4rem; height: 3.4rem; flex: none; border-radius: 14px;
-    display: grid; place-items: center; background: var(--soft); color: var(--c);
-  }
-  .card-icon .ico { width: 1.7rem; height: 1.7rem; }
-  .card h3 { font-size: 1.35rem; font-weight: 700; letter-spacing: -0.02em; margin: 0; line-height: 1.3; }
-  .card .place { font-size: 0.95rem; color: var(--ink-soft); margin: 2px 0 0; }
-  .card .sum { font-size: 1.05rem; margin: 0; }
-  .meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.92rem; color: var(--ink-soft); }
-  .meta span { padding: 3px 10px; border-radius: 999px; background: #f1f3f6; }
-  .meta .done { background: var(--ok-soft); color: var(--ok); font-weight: 600; display: inline-flex; align-items: center; gap: 4px; }
-  .meta .done .ico { width: 1em; height: 1em; stroke-width: 2.4; }
-  .machine { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .machine .tool { font-size: .95rem; padding: 0 8px; }
-  .group { max-width: 1180px; margin: 0 auto; padding: 18px 20px 0; }
-  .group h2 { font-size: 1.35rem; font-weight: 700; margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
-  .group h2 small { font-size: 0.95rem; font-weight: 500; color: var(--ink-soft); }
-  .group .cards { padding: 12px 0 8px; }
-  .card.first { border: 2px solid var(--primary); }
-  .first-chip { display: inline-block; font-size: 0.9rem; font-weight: 700; color: #fff; background: var(--primary); padding: 3px 12px; border-radius: 999px; align-self: flex-start; }
-  .continue-box { background: var(--ok-soft); border: 2px solid var(--ok); border-radius: var(--radius-l); padding: 18px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
-  .continue-box p { margin: 0; font-size: 1.1rem; font-weight: 600; flex: 1 1 16em; }
-  .continue-box a { min-height: 60px; padding: 0 22px; border-radius: 12px; background: var(--ok); color: #fff; font-weight: 700; font-size: 1.1rem; text-decoration: none; display: inline-flex; align-items: center; }
-  .stamps { max-width: 1180px; margin: 18px auto 0; padding: 0 20px; }
-  .stamps-box { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 18px 20px; box-shadow: var(--shadow); }
-  .stamps-box h2 { font-size: 1.2rem; margin: 0 0 4px; }
-  .stamps-box p { margin: 0 0 12px; color: var(--ink-soft); }
-  .stamp-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
-  .stamp { width: 4.4rem; text-align: center; font-size: 0.8rem; line-height: 1.25; color: var(--ink-soft); }
-  .stamp i { display: grid; place-items: center; width: 3.2rem; height: 3.2rem; margin: 0 auto 4px; border-radius: 50%; border: 2px dashed var(--line-strong); }
-  .stamp i .ico { width: 1.5rem; height: 1.5rem; opacity: .35; }
+  .tile:hover { border-color: var(--primary); background: var(--primary-soft); }
+  .tile .pic { display: grid; place-items: center; width: 4rem; height: 4rem; border-radius: 50%; background: var(--soft, var(--primary-soft)); }
+  .tile .ico { width: 2.4rem; height: 2.4rem; color: var(--c, var(--primary)); }
+  .tile.done { border-color: var(--ok); border-width: 3px; }
+  .tile .t-done { font-size: 1rem; color: var(--ok); background: var(--ok-soft); border-radius: 999px; padding: 2px 12px; }
+
+  /* 도장판 */
+  .stamps-box { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-l); padding: 16px; margin: 28px 0 0; }
+  .stamps-box h2 { font-size: 1.3rem; margin: 0 0 6px; }
+  .stamps-box p { margin: 0 0 12px; font-size: 1.05rem; }
+  .stamp-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); gap: 12px 8px; margin-bottom: 14px; }
+  .stamp { text-align: center; font-size: 18px; line-height: 1.3; color: var(--ink); font-weight: 600; word-break: keep-all; }
+  .stamp i { display: grid; place-items: center; width: 3.4rem; height: 3.4rem; margin: 0 auto 4px; border-radius: 50%; border: 2px dashed #5b6470; }
+  .stamp i .ico { width: 1.6rem; height: 1.6rem; color: var(--ink); }
   .stamp.on { color: var(--ok); font-weight: 700; }
   .stamp.on i { border: 3px solid var(--ok); background: var(--ok-soft); transform: rotate(-8deg); }
-  .stamp.on i .ico { opacity: 1; color: var(--ok); }
-  .card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; padding-top: 4px; }
-  .go {
-    min-height: 60px; border-radius: 12px;
-    display: flex; align-items: center; justify-content: center; text-align: center;
-    font-size: 1.1rem; font-weight: 700; text-decoration: none; line-height: 1.25; padding: 6px;
-  }
-  .go.guided { background: var(--primary); color: #fff; }
-  .go.solo { border: 1.5px solid var(--line-strong); color: var(--ink); background: var(--paper); }
-  .go:hover { filter: brightness(1.06); }
-  .print-link {
-    min-height: var(--tap); display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
-    color: var(--ink-soft); font-size: 0.98rem; font-weight: 600;
-    text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line-strong);
-  }
+  .stamp.on i .ico { color: var(--ok); }
 
-  .teacher-box { max-width: 1180px; margin: 12px auto 48px; padding: 0 20px; }
-  .teacher-box section { border-top: 1px solid var(--line); padding: 24px 0 0; }
-  .teacher-box h2 { font-size: 1.25rem; font-weight: 700; margin: 0 0 6px; }
-  .teacher-box p { margin: 4px 0 14px; font-size: 1rem; color: var(--ink-soft); }
-  .teacher-box .row { display: flex; flex-wrap: wrap; gap: 8px; }
-  .teacher-box .tool { font-size: 1rem; }
-  .sound-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 18px; }
-  .sound-help { color: var(--ink-soft); font-size: 1rem; }
-  .msg { font-weight: 600; color: var(--ok); margin-top: 8px; min-height: 1.5em; }
-  .card-links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0; }
-  .static-list { line-height: 1.6; padding-left: 1.2em; }
-  .static-list li { margin: 8px 0; }
+  /* 강사님·보호자용 (접힌 칸) */
+  .helper { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-l); margin: 28px 0 0; }
+  .helper > summary { min-height: 60px; padding: 0 16px; display: flex; align-items: center; font-size: 1.15rem; font-weight: 700; cursor: pointer; }
+  .helper > div { padding: 0 16px 16px; }
+  .helper p { font-size: 1rem; margin: 0 0 12px; }
+  .helper .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; }
+  .helper .tool { font-size: 1rem; }
+  .helper h3 { font-size: 1.1rem; margin: 16px 0 6px; }
+  .guide-links { margin: 0; padding-left: 1.3em; font-size: 1rem; line-height: 1.8; }
+  .msg { font-weight: 700; color: var(--ok); margin: 8px 0 0; min-height: 1.5em; }
   @media (max-width: 520px) {
-    .hero { padding-top: 24px; }
-    .hero h2 { font-size: 1.75rem; }
-    .card { padding: 18px; }
+    .start-big { font-size: 1.3rem; min-height: 96px; }
   }
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><span class="brand-mark" aria-hidden="true">연</span><h1>디지털 연습장</h1></div>
-  <span class="tool-label">글씨</span>
-  <span class="tool-group" role="group" aria-label="글씨 크기">
-    <button type="button" class="tool" data-size-btn="0">보통</button>
-    <button type="button" class="tool" data-size-btn="1">크게</button>
-    <button type="button" class="tool" data-size-btn="2">아주 크게</button>
-  </span>
-  <button type="button" class="tool" data-voice-btn>소리 켜짐</button>
 </header>
 
-<div class="hero">
-  <h2>오늘은 무엇을 연습할까요?</h2>
-  <p>가게와 은행 기계를 미리 눌러 보는 곳이에요. 틀려도 괜찮고, 몇 번이든 다시 할 수 있어요.</p>
-  <ol class="how">
-    <li><b>1</b>연습을 하나 골라요</li>
-    <li><b>2</b>‘따라 하기’로 알려 주는 곳을 눌러요</li>
-    <li><b>3</b>익숙해지면 ‘혼자 해보기’</li>
-  </ol>
-  <div class="sound-row">
-    <button type="button" class="tool" id="sound-check"><i data-ico="speaker"></i>소리 확인하기</button>
-    <span class="sound-help">연습 전에 눌러서 목소리가 들리는지 확인해요.</span>
-  </div>
-  <div class="sound-row">
-    <span class="tool-label">말 빠르기</span>
-    <span class="tool-group" role="group" aria-label="말 빠르기">
-      <button type="button" class="tool" data-slow-btn="0">보통</button>
-      <button type="button" class="tool" data-slow-btn="1">천천히</button>
-    </span>
-  </div>
-  <p class="sound-result" id="sound-result" aria-live="polite" hidden></p>
-</div>
+<div class="wrap">
+  <p class="hello">어서 오세요! 가게·병원·은행 기계를 미리 눌러 봐요.</p>
+  <a class="start-big" id="start-big" href="practice.html?id=cafe&amp;mode=guided"><span class="em" aria-hidden="true">☕</span><span id="start-big-text">카페 주문부터 해 봐요</span></a>
+  <p class="start-note">틀려도 괜찮아요. 몇 번이든 다시 할 수 있어요.</p>
 
-<div class="stamps" id="continue" hidden></div>
-<div class="stamps"><div class="stamps-box">
-  <h2>내 도장판</h2>
-  <p id="stamp-text">연습을 하나 끝낼 때마다 도장이 찍혀요. (이 기기에만 저장돼요)</p>
-  <div class="stamp-row" id="stamp-row"></div>
-  <a class="tool" href="certificate.html"><i data-ico="print"></i>수료증 만들기 (인쇄)</a>
-</div></div>
 
 <main id="cards">
-<!-- practice-list:start (tools/build-guides.js 가 만듦. 자바스크립트가 켜지면 이 목록을 읽어 카드로 꾸며요) -->
-<section class="group" data-group data-name="처음이라면 여기부터" data-sub="가장 쉬운 연습" data-ids="cafe">
-  <h2>처음이라면 여기부터 <small>가장 쉬운 연습</small></h2>
-  <ul class="static-list">
-    <li><a href="guide/cafe.html">카페 키오스크 사용법 연습</a> — 카페에서 따뜻한 아메리카노 큰 컵 한 잔을 주문해 봐요. 케이크 권유·포인트 적립·영수증 물음도 나와요. <a href="practice.html?id=cafe&amp;mode=guided">따라 하기</a></li>
+<!-- practice-list:start (tools/build-guides.js 가 만듦. 자바스크립트는 색과 ‘다 했어요’ 표시만 꾸며요) -->
+<section class="group" aria-labelledby="g0">
+  <h2 id="g0">처음이라면</h2>
+  <ul class="tiles">
+    <li><a class="tile" data-id="cafe" href="practice.html?id=cafe"><span class="pic"><i data-ico="cafe"></i></span><span class="t-name">카페 키오스크</span><span class="t-done" hidden>✓ 다 했어요</span></a></li>
   </ul>
 </section>
-<section class="group" data-group data-name="가게 키오스크" data-sub="햄버거 · 영화관 · 마트" data-ids="fastfood cinema mart">
-  <h2>가게 키오스크 <small>햄버거 · 영화관 · 마트</small></h2>
-  <ul class="static-list">
-    <li><a href="guide/fastfood.html">햄버거 키오스크 사용법 연습</a> — 햄버거 세트를 포장 주문해요. 곁들임과 음료를 바꾸고, 디저트 권유와 포인트 적립 물음도 지나가요. <a href="practice.html?id=fastfood&amp;mode=guided">따라 하기</a></li>
-    <li><a href="guide/cinema.html">영화관 키오스크 사용법 연습</a> — 영화관 기계에서 오후 2시 30분 영화 표 2장을 사요. 시간과 나란한 자리 2개를 골라요. <a href="practice.html?id=cinema&amp;mode=guided">따라 하기</a></li>
-    <li><a href="guide/mart.html">마트 셀프 계산대 사용법 연습</a> — 마트 셀프 계산대에서 바코드를 찍고, 채소는 번호로 찾아 무게를 달아요. 봉투·쿠폰·영수증 물음도 지나가요. <a href="practice.html?id=mart&amp;mode=guided">따라 하기</a></li>
+<section class="group" aria-labelledby="g1">
+  <h2 id="g1">가게</h2>
+  <ul class="tiles">
+    <li><a class="tile" data-id="fastfood" href="practice.html?id=fastfood"><span class="pic"><i data-ico="fastfood"></i></span><span class="t-name">햄버거 키오스크</span><span class="t-done" hidden>✓ 다 했어요</span></a></li>
+    <li><a class="tile" data-id="cinema" href="practice.html?id=cinema"><span class="pic"><i data-ico="cinema"></i></span><span class="t-name">영화관 키오스크</span><span class="t-done" hidden>✓ 다 했어요</span></a></li>
+    <li><a class="tile" data-id="mart" href="practice.html?id=mart"><span class="pic"><i data-ico="mart"></i></span><span class="t-name">마트 셀프 계산대</span><span class="t-done" hidden>✓ 다 했어요</span></a></li>
   </ul>
 </section>
-<section class="group" data-group data-name="은행 · 병원 · 역 · 관공서" data-sub="" data-ids="hospital hospay atm civil train">
-  <h2>은행 · 병원 · 역 · 관공서</h2>
-  <ul class="static-list">
-    <li><a href="guide/hospital.html">병원 접수 키오스크 사용법 연습</a> — 병원 접수 기계에서 처음 온 환자(초진)로 접수해요. 주민번호 입력도 연습용 숫자로 해 봐요. <a href="practice.html?id=hospital&amp;mode=guided">따라 하기</a></li>
-    <li><a href="guide/hospay.html">병원 무인 수납기 사용법 연습</a> — 진료가 끝난 뒤 무인 수납기에서 진료비를 내요. 접수번호를 넣고, 진료비를 확인하고, 처방전 출력도 골라요. <a href="practice.html?id=hospay&amp;mode=guided">따라 하기</a></li>
-    <li><a href="guide/atm.html">은행 ATM 사용법 연습</a> — 은행 현금인출기에서 남은 돈을 확인하고 10만 원을 찾아요. 숫자는 모두 가짜예요. <a href="practice.html?id=atm&amp;mode=guided">따라 하기</a></li>
-    <li><a href="guide/civil.html">무인 민원 발급기 사용법 연습</a> — 주민센터 무인 발급기에서 주민등록 등본 1장을 뽑아요. 번호 입력과 지문 확인을 흉내 내요. <a href="practice.html?id=civil&amp;mode=guided">따라 하기</a></li>
-    <li><a href="guide/train.html">기차표 발매기 사용법 연습</a> — 역 발매기에서 내일 부산 가는 기차표를 경로 할인으로 사요. 날짜·시간·창가 자리를 골라요. <a href="practice.html?id=train&amp;mode=guided">따라 하기</a></li>
+<section class="group" aria-labelledby="g2">
+  <h2 id="g2">병원·은행·역·주민센터</h2>
+  <ul class="tiles">
+    <li><a class="tile" data-id="hospital" href="practice.html?id=hospital"><span class="pic"><i data-ico="hospital"></i></span><span class="t-name">병원 접수</span><span class="t-done" hidden>✓ 다 했어요</span></a></li>
+    <li><a class="tile" data-id="hospay" href="practice.html?id=hospay"><span class="pic"><i data-ico="hospay"></i></span><span class="t-name">병원 무인 수납기</span><span class="t-done" hidden>✓ 다 했어요</span></a></li>
+    <li><a class="tile" data-id="atm" href="practice.html?id=atm"><span class="pic"><i data-ico="atm"></i></span><span class="t-name">은행 ATM</span><span class="t-done" hidden>✓ 다 했어요</span></a></li>
+    <li><a class="tile" data-id="civil" href="practice.html?id=civil"><span class="pic"><i data-ico="civil"></i></span><span class="t-name">무인 민원 발급기</span><span class="t-done" hidden>✓ 다 했어요</span></a></li>
+    <li><a class="tile" data-id="train" href="practice.html?id=train"><span class="pic"><i data-ico="train"></i></span><span class="t-name">기차표 예매</span><span class="t-done" hidden>✓ 다 했어요</span></a></li>
   </ul>
 </section>
-<section class="group" data-group data-name="휴대폰" data-sub="배달 앱 · 사기 문자" data-ids="delivery smishing">
-  <h2>휴대폰 <small>배달 앱 · 사기 문자</small></h2>
-  <ul class="static-list">
-    <li><a href="guide/delivery.html">배달 앱 주문 연습</a> — 휴대폰 배달 앱으로 칼국수 2그릇을 주문해요. 주소를 확인하고, 결제 버튼 바로 앞에서 멈춰요. <a href="practice.html?id=delivery&amp;mode=guided">따라 하기</a></li>
-    <li><a href="guide/smishing.html">가짜 문자(스미싱) 구별하기 연습</a> — 휴대폰 문자함에서 택배·자녀 사칭·지원금·카드·건강보험 문자를 보고 진짜인지 가짜인지 골라요. <a href="practice.html?id=smishing&amp;mode=guided">따라 하기</a></li>
+<section class="group" aria-labelledby="g3">
+  <h2 id="g3">휴대폰</h2>
+  <ul class="tiles">
+    <li><a class="tile" data-id="delivery" href="practice.html?id=delivery"><span class="pic"><i data-ico="delivery"></i></span><span class="t-name">배달 앱 주문</span><span class="t-done" hidden>✓ 다 했어요</span></a></li>
+    <li><a class="tile" data-id="smishing" href="practice.html?id=smishing"><span class="pic"><i data-ico="smishing"></i></span><span class="t-name">가짜 문자 구별하기</span><span class="t-done" hidden>✓ 다 했어요</span></a></li>
   </ul>
 </section>
 <!-- practice-list:end -->
 </main>
 
-<div class="teacher-box">
-  <section>
-    <h2>강사님께</h2>
-    <p>프로젝터에 큰 QR을 띄우고 수업 순서를 볼 수 있는 강사용 화면이 있어요. 연습마다 A4 한 장짜리 단계 설명도 인쇄할 수 있어요. 완료 기록은 이 기기(브라우저)에만 저장돼요.</p>
-    <div class="row">
-      <a class="tool primary" href="teacher.html"><i data-ico="teacher"></i>강사용 화면 (QR·수업 순서)</a>
-      <a class="tool" href="print.html?id=all"><i data-ico="print"></i>모든 연습 설명 한 번에 인쇄</a>
-      <a class="tool" href="intro.html"><i data-ico="teacher"></i>기관·강사 도입 안내</a>
-      <a class="tool" href="curriculum.html"><i data-ico="print"></i>4차시 교육과정안</a>
-      <button type="button" class="tool" id="clear">이 기기의 완료 기록 지우기</button>
-    </div>
-    <p class="msg" id="msg" aria-live="polite"></p>
+  <section class="settings" aria-labelledby="set-title">
+    <h2 id="set-title">글씨와 목소리</h2>
+    <div class="set-row"><span class="set-name" id="lbl-size">글씨 크기</span>
+      <span class="tool-group" role="group" aria-labelledby="lbl-size">
+        <button type="button" class="tool" data-size-btn="1">크게</button>
+        <button type="button" class="tool" data-size-btn="2">아주 크게</button>
+      </span></div>
+    <div class="set-row"><span class="set-name" id="lbl-voice">목소리</span>
+      <span class="tool-group" role="group" aria-labelledby="lbl-voice">
+        <button type="button" class="tool" data-voice-set="1">켜기</button>
+        <button type="button" class="tool" data-voice-set="0">끄기</button>
+      </span></div>
+    <div class="set-row"><span class="set-name" id="lbl-slow">말 빠르기</span>
+      <span class="tool-group" role="group" aria-labelledby="lbl-slow">
+        <button type="button" class="tool" data-slow-btn="0">보통</button>
+        <button type="button" class="tool" data-slow-btn="1">천천히</button>
+      </span></div>
+    <div class="set-row"><button type="button" class="tool" id="sound-check"><i data-ico="speaker"></i>소리 들어 보기</button></div>
+    <p class="sound-result" id="sound-result" aria-live="polite" hidden></p>
   </section>
+
+  <section class="stamps-box" aria-labelledby="stamp-title">
+    <h2 id="stamp-title">내 도장판</h2>
+    <p id="stamp-text">연습을 하나 끝낼 때마다 도장이 찍혀요. (이 기기에만 저장돼요)</p>
+    <div class="stamp-row" id="stamp-row"></div>
+    <a class="tool" href="certificate.html"><i data-ico="print"></i>수료증 만들기 (인쇄)</a>
+  </section>
+
+  <details class="helper" id="helper">
+    <summary>강사님·보호자용</summary>
+    <div>
+      <p>수업 준비, 인쇄, 기록 지우기는 여기 모여 있어요.</p>
+      <div class="row">
+        <a class="tool primary" href="teacher.html"><i data-ico="teacher"></i>강사용 화면 (QR·수업 순서)</a>
+        <a class="tool" href="curriculum.html"><i data-ico="print"></i>4차시 교육과정안</a>
+        <a class="tool" href="intro.html"><i data-ico="teacher"></i>기관·강사 도입 안내</a>
+        <a class="tool" href="brochure.html"><i data-ico="print"></i>소개서</a>
+        <a class="tool" href="print.html?id=all"><i data-ico="print"></i>모든 연습 설명 인쇄</a>
+        <a class="tool" href="terms.html">이용 안내·개인정보</a>
+        <button type="button" class="tool" id="clear">이 기기의 완료 기록 지우기</button>
+      </div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <h3>연습별 사용법 (글로 읽기)</h3>
+<!-- guide-links:start (tools/build-guides.js 가 만듦) -->
+      <ul class="guide-links">
+        <li><a href="guide/cafe.html">카페 키오스크 사용법 연습</a></li>
+        <li><a href="guide/fastfood.html">햄버거 키오스크 사용법 연습</a></li>
+        <li><a href="guide/train.html">기차표 발매기 사용법 연습</a></li>
+        <li><a href="guide/hospital.html">병원 접수 키오스크 사용법 연습</a></li>
+        <li><a href="guide/atm.html">은행 ATM 사용법 연습</a></li>
+        <li><a href="guide/delivery.html">배달 앱 주문 연습</a></li>
+        <li><a href="guide/cinema.html">영화관 키오스크 사용법 연습</a></li>
+        <li><a href="guide/civil.html">무인 민원 발급기 사용법 연습</a></li>
+        <li><a href="guide/smishing.html">가짜 문자(스미싱) 구별하기 연습</a></li>
+        <li><a href="guide/mart.html">마트 셀프 계산대 사용법 연습</a></li>
+        <li><a href="guide/hospay.html">병원 무인 수납기 사용법 연습</a></li>
+      </ul>
+<!-- guide-links:end -->
+    </div>
+  </details>
 </div>
 <footer class="site-foot" id="foot">
-  <nav class="foot-links" aria-label="안내"><a href="index.html">처음 화면 (연습 고르기)</a><a href="intro.html">기관·강사 도입 안내</a><a href="curriculum.html">4차시 교육과정안</a><a href="teacher.html">강사용 화면</a><a href="terms.html">이용 안내·개인정보</a></nav>
   <p>문의 <a href="mailto:gudwnslaaa@naver.com">gudwnslaaa@naver.com</a></p>
   <p>디지털 연습장 · 화면 속 가게·기관 이름은 모두 가상이에요.</p>
 </footer>
 
-<script src="js/site-config.js?v=20261203"></script>
-<script src="js/engine.js?v=20261203"></script>
-<script src="js/practices/cafe.js?v=20261203"></script>
-<script src="js/practices/cafe-b.js?v=20261203"></script>
-<script src="js/practices/fastfood.js?v=20261203"></script>
-<script src="js/practices/fastfood-b.js?v=20261203"></script>
-<script src="js/practices/train.js?v=20261203"></script>
-<script src="js/practices/train-b.js?v=20261203"></script>
-<script src="js/practices/hospital.js?v=20261203"></script>
-<script src="js/practices/atm.js?v=20261203"></script>
-<script src="js/practices/delivery.js?v=20261203"></script>
-<script src="js/practices/cinema.js?v=20261203"></script>
-<script src="js/practices/civil.js?v=20261203"></script>
-<script src="js/practices/smishing.js?v=20261203"></script>
-<script src="js/practices/mart.js?v=20261203"></script>
-<script src="js/practices/hospay.js?v=20261203"></script>
+<script src="js/site-config.js?v=20261205"></script>
+<script src="js/engine.js?v=20261205"></script>
+<script src="js/practices/cafe.js?v=20261205"></script>
+<script src="js/practices/cafe-b.js?v=20261205"></script>
+<script src="js/practices/fastfood.js?v=20261205"></script>
+<script src="js/practices/fastfood-b.js?v=20261205"></script>
+<script src="js/practices/train.js?v=20261205"></script>
+<script src="js/practices/train-b.js?v=20261205"></script>
+<script src="js/practices/hospital.js?v=20261205"></script>
+<script src="js/practices/atm.js?v=20261205"></script>
+<script src="js/practices/delivery.js?v=20261205"></script>
+<script src="js/practices/cinema.js?v=20261205"></script>
+<script src="js/practices/civil.js?v=20261205"></script>
+<script src="js/practices/smishing.js?v=20261205"></script>
+<script src="js/practices/mart.js?v=20261205"></script>
+<script src="js/practices/hospay.js?v=20261205"></script>
 <script>
 (function () {
   DP.paintIcons(document);
   DP.bindSettingButtons(document);
   DP.showNotices(document.querySelector('.topbar'));
   DP.showOrg(document.querySelector('.topbar'));
-  DP.footer(document.getElementById('foot'));
+  DP.footer(document.getElementById('foot'), { nav: false });
   document.getElementById('sound-check').addEventListener('click', function () {
     const out = document.getElementById('sound-result');
     out.hidden = false;
     DP.soundCheck(out);
   });
   const esc = DP.ui.esc;
-  // A형 / B형(다른 기계) 고르기 — 이 기기에만 기억
-  const machine = DP.store.get('machine', {});
-  // 묶음은 HTML 안에 미리 넣어 둔 연습 목록(tools/build-guides.js 가 만듦)에서 읽는다.
-  // 자바스크립트는 그 목록을 카드로 꾸미기만 한다. 목록에 없는 새 연습은 맨 끝 '그 밖의 연습'에.
-  const GROUPS = Array.prototype.map.call(document.querySelectorAll('#cards [data-group]'), function (s) {
-    return { name: s.dataset.name, sub: s.dataset.sub || '', ids: s.dataset.ids.split(' ') };
-  });
   function finished(rec, id) { const r = rec[id]; return !!(r && (r.guided || r.solo)); }
+  // 타일·묶음은 HTML 에 미리 들어 있다(tools/build-guides.js 가 만듦). 여기서는 색과 '다 했어요' 표시만 꾸민다.
   function draw() {
     const rec = DP.records();
     const bases = DP.practices.filter(function (p) { return !p.variantOf; });
-    // 도장판: A형이나 B형 중 하나라도 끝내면 도장
+    function doneAny(id) { return finished(rec, id) || DP.practices.some(function (v) { return v.variantOf === id && finished(rec, v.id); }); }
     let n = 0;
     document.getElementById('stamp-row').innerHTML = bases.map(function (p) {
-      const on = finished(rec, p.id) || DP.practices.some(function (v) { return v.variantOf === p.id && finished(rec, v.id); });
+      const on = doneAny(p.id);
       if (on) n++;
       return '<span class="stamp' + (on ? ' on' : '') + '"><i>' + DP.icon(on ? 'check' : p.id) + '</i>' + esc(p.title) + '</span>';
     }).join('');
     document.getElementById('stamp-text').textContent = n
       ? '도장 ' + n + '개 / ' + bases.length + '개를 모았어요. ' + (n === bases.length ? '모두 모으셨어요! 수료증을 만들어 보세요.' : '연습을 끝낼 때마다 도장이 찍혀요.')
       : '연습을 하나 끝낼 때마다 도장이 찍혀요. (이 기기에만 저장돼요)';
-    // 이어서 하기: 한 번이라도 해 봤으면, 아직 안 한 다음 연습을 맨 위에 권한다
-    const cont = document.getElementById('continue');
+    document.querySelectorAll('#cards .tile[data-id]').forEach(function (t) {
+      const p = DP.byId[t.dataset.id];
+      if (!p) return;
+      const th = p.theme || {};
+      t.style.setProperty('--c', th.brand || '#17324d');
+      t.style.setProperty('--soft', th.soft || '#eef2f6');
+      const on = doneAny(p.id);
+      t.classList.toggle('done', on);
+      t.querySelector('.t-done').hidden = !on;
+    });
+    // 맨 위 큰 버튼: 처음 온 기기는 카페부터, 해 본 적 있으면 '이어서 하기'
+    const big = document.getElementById('start-big');
     const nx = n ? DP.nextPractice() : null;
-    cont.hidden = !nx;
-    if (nx) cont.innerHTML = '<div class="continue-box"><p>다시 오셨네요! 다음은 ‘' + esc(nx.title) + '’ 연습을 해 볼까요?</p>' +
-      '<a href="practice.html?id=' + encodeURIComponent(nx.id) + '&mode=guided">이어서 하기</a></div>';
-    const used = {};
-    const groups = GROUPS.map(function (g) { return { g: g, list: g.ids.map(function (id) { used[id] = 1; return DP.byId[id]; }).filter(Boolean) }; });
-    const rest = bases.filter(function (p) { return !used[p.id]; });
-    if (rest.length) groups.push({ g: { name: '그 밖의 연습', sub: '' }, list: rest });
-    document.getElementById('cards').innerHTML = groups.filter(function (x) { return x.list.length; }).map(function (x, gi) {
-      return '<section class="group"><h2>' + esc(x.g.name) + (x.g.sub ? ' <small>' + esc(x.g.sub) + '</small>' : '') + '</h2><div class="cards">' +
-        x.list.map(function (b) { return card(b, rec, gi === 0); }).join('') + '</div></section>';
-    }).join('');
+    big.classList.toggle('again', !!nx);
+    big.href = 'practice.html?id=' + encodeURIComponent(nx ? nx.id : 'cafe') + '&mode=guided';
+    big.querySelector('.em').textContent = nx ? '▶' : '☕';
+    document.getElementById('start-big-text').textContent = nx ? '이어서 하기: ' + nx.title : '카페 주문부터 해 봐요';
   }
-  function card(base, rec, first) {
-    {
-      const alt = DP.practices.find(function (x) { return x.variantOf === base.id; });
-      const p = alt && machine[base.id] === 'B' ? alt : base;
-      const r = rec[p.id];
-      const t = p.theme || {};
-      let status = '<span>아직 안 해 봤어요</span>';
-      if (r) {
-        const parts = [];
-        if (r.guided) parts.push('따라 하기 ' + r.guided + '번');
-        if (r.solo) parts.push('혼자 해보기 ' + r.solo + '번');
-        const won = Object.keys(r.missions || {}).length;
-        status = '<span class="done">' + DP.icon('check') + parts.join(', ') + ' 끝냄</span>' +
-          (won ? '<span>미션 ' + won + ' / ' + DP.missionsOf(p).length + ' 성공</span>' : '') +
-          (r.best ? '<span>혼자 가장 빨리 ' + (r.best >= 60 ? Math.floor(r.best / 60) + '분 ' : '') + (r.best % 60) + '초</span>' : '');
-      }
-      const url = 'practice.html?id=' + encodeURIComponent(p.id);
-      const pick = alt ? '<div class="machine" role="group" aria-label="기계 고르기">' +
-        '<button type="button" class="tool" data-machine="' + esc(base.id) + ':A" aria-pressed="' + (p === base) + '">A형 · ' + esc(base.place) + '</button>' +
-        '<button type="button" class="tool" data-machine="' + esc(base.id) + ':B" aria-pressed="' + (p === alt) + '">B형 · 다른 기계</button></div>' : '';
-      return '<article class="card' + (first ? ' first' : '') + '" style="--c:' + esc(t.brand || '#17324d') + ';--soft:' + esc(t.soft || '#eef2f6') + '">' +
-        '<div class="card-head"><span class="card-icon">' + DP.icon(p.id) + '</span><div>' +
-        '<h3>' + esc(base.title) + '</h3><p class="place">' + esc(p.place) + '(가상) · ' + DP.path(p).length + '단계 · 미션 ' + DP.missionsOf(p).length + '개 · ' + esc(p.level || '') + '</p></div></div>' +
-        pick + (first ? '<span class="first-chip">처음이라면 이것부터</span>' : '') +
-        '<p class="sum">' + esc(p.summary) + '</p>' +
-        '<div class="meta">' + status + '</div>' +
-        '<div class="card-actions">' +
-        '<a class="go guided" href="' + url + '&mode=guided">따라 하기</a>' +
-        '<a class="go solo" href="' + url + '&mode=solo">혼자 해보기</a></div>' +
-        '<p class="card-links"><a class="print-link" href="guide/' + encodeURIComponent(base.id) + '.html">' + DP.icon('print') + '사용법 글로 읽기</a>' +
-        '<a class="print-link" href="print.html?id=' + encodeURIComponent(p.id) + '">' + DP.icon('print') + '인쇄용 단계 설명</a></p>' +
-        '</article>';
-    }
-  }
-  document.getElementById('cards').addEventListener('click', function (ev) {
-    const b = ev.target.closest('[data-machine]');
-    if (!b) return;
-    const parts = b.dataset.machine.split(':');
-    machine[parts[0]] = parts[1];
-    DP.store.set('machine', machine);
-    draw();
-    const again = document.querySelector('[data-machine="' + parts[0] + ':' + parts[1] + '"]');
-    if (again) again.focus();
-  });
   draw();
   document.getElementById('clear').addEventListener('click', function () {
     if (window.confirm('이 기기에 저장된 모든 연습 완료 기록을 지울까요? 지우면 되돌릴 수 없어요.')) {

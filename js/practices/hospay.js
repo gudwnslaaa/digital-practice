@@ -96,7 +96,7 @@
         apply: function (a, s) { s.screen = 'presc'; },
         wrong: function (a) { return a === 'bill-back' ? '이름이 다르면 ‘이전’으로 돌아가요. 맞으니 ‘확인’을 눌러요.' : null; },
         print: ['환자 이름, 진찰료·검사료, 내실 돈 4,800원.', '이름과 금액을 확인하고 ‘확인’을 누른다.'] },
-      { say: '약을 받아야 하니 처방전이 필요해요. ‘출력’을 눌러요.', ask: '처방전이 필요한지 미션을 보고 골라요.',
+      { say: '약을 받아야 하니 처방전이 필요해요. ‘출력’을 눌러요.', ask: '처방전이 필요한지 오늘의 과제를 보고 골라요.',
         target: presc.target, choose: presc.choose, set: presc.set,
         apply: function (a, s) { s.screen = 'pay'; }, print: ['처방전 출력 / 출력 안 함.', '약을 받아야 하면 ‘출력’을 누른다.'] },
       { say: '카드로 낼게요. ‘카드’를 눌러요.', ask: '카드로 내요.', target: 'pay:card',

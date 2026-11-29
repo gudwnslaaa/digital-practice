@@ -472,3 +472,52 @@ button { font: inherit; color: inherit; cursor: pointer; }
   outline-offset: 3px !important;
   box-shadow: 0 0 0 7px #fff !important;
 }
+
+/* ---------- 2026-11-29 쉬운 화면: 70대 어르신이 혼자 열어도 ---------- */
+/* 안내 칸: 왼쪽 위 '✕ 그만하기'는 폰에서도 늘 글자와 함께 */
+.guide-head .quit { min-height: var(--tap); padding: 0 14px; font-weight: 700; border: 2px solid var(--line-strong); }
+.guide-head .quit .ico { width: 1.1rem; height: 1.1rem; }
+.step-count { font-size: 1rem; font-weight: 700; color: var(--ink); }
+/* '알려 주며 하기' 표시는 버튼처럼 보이지 않게: 테두리 없는 글자 */
+.mode-badge { border: 0; padding: 0; border-radius: 0; font-size: 1rem; font-weight: 700; color: var(--ink); }
+.mode-badge.solo { color: var(--ok); }
+.progress { height: 12px; background: #d5dce3; }
+.say-sub { color: var(--ink); }
+.guide-actions .tool { font-size: 1rem; }
+.guide-actions .lbl { display: inline !important; }
+@media (max-width: 999px) {
+  .guide-head .quit { min-height: 56px; }
+  .guide-actions .tool { padding: 0 12px; }
+}
+/* 시작 창: 연습 이름 한 줄 + 큰 버튼 두 개 */
+.start-sheet, .quit-sheet { padding: 20px 16px 16px; }
+.start-sheet h2 { font-size: 1.5rem; margin-bottom: 4px; word-break: keep-all; }
+.big-choice { min-height: 96px; padding: 12px 14px; gap: 12px; word-break: keep-all; border-width: 2px; }
+.big-choice strong { font-size: 1.3rem; line-height: 1.3; }
+.big-choice .txt > span { font-size: 0.9rem; line-height: 1.4; }
+.big-choice[data-start="guided"] { background: var(--primary); border-color: var(--primary); }
+.big-choice[data-start="guided"], .big-choice[data-start="guided"] strong, .big-choice[data-start="guided"] span, .big-choice[data-start="guided"] .ico { color: #fff !important; }
+.big-choice[data-start="guided"]:hover, .big-choice[data-start="guided"]:focus-visible { background: #0f2438; }
+.choice span, .sheet p { color: var(--ink); font-size: 1rem; }
+.start-sheet .btn-sub, .quit-sheet .btn-sub { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 1rem; }
+.start-sheet .twin { border-style: dashed; }
+.quit-sheet h2 { font-size: 1.7rem; }
+.ok-chip { font-size: 1rem; }
+/* 폰에서도 설정 버튼 앞에 이름(글씨 크기·목소리)을 보인다 */
+@media (max-width: 720px) {
+  .topbar .tool-label { display: inline; font-size: 16px; color: var(--ink); font-weight: 700; }
+}
+/* 폰·태블릿 안내 칸: 안내 글이 한 줄을 다 쓰고, 버튼(다시 듣기·되돌리기·힌트)은 그 아래 한 줄에 */
+@media (max-width: 999px) {
+  .guide { display: block; }
+  .guide-head { flex-wrap: nowrap; }
+  .guide-head .mode-badge { white-space: nowrap; }
+  .say { font-size: 1.1rem; }
+  .guide-actions { flex-direction: row; margin-top: 8px; }
+  .guide-actions .tool { min-height: var(--tap); }
+}
+.guide-head .quit { font-size: 1rem; }
+/* 좁은 폰: '알려 주며 하기' 표시는 시작 창에서 이미 골랐으니 뺀다 (혼자서 해 보기는 '오늘의 과제' 줄이 보임) */
+@media (max-width: 520px) { .guide-head .mode-badge { display: none; } }
+.set-pair { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.guide-head .quit, .step-count { white-space: nowrap; }

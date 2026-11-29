@@ -1,7 +1,7 @@
 /* 검색 노출용 파일 만들기 — 루트(digital-practice)에서:  node tools/build-guides.js
  *
  * 하는 일 (모두 js/site-config.js 의 publicUrl = 대표 주소 BASE 를 기준으로)
- *  1. guide/<연습id>.html : 연습마다 자바스크립트 없이 읽히는 안내 페이지 (B형은 원래 연습 안 '다른 기계' 칸)
+ *  1. guide/<연습id>.html : 연습마다 자바스크립트 없이 읽히는 안내 페이지 (다른 모양 기계는 원래 연습 안 '다른 기계' 칸)
  *  2. 공개 페이지 <head> 의 title·description·canonical·og·robots·구조화 데이터(JSON-LD) 묶음을 새로 씀
  *     (<!-- seo:start --> ~ <!-- seo:end --> 사이. 직접 고치지 말고 아래 PAGES 를 고친 뒤 다시 실행)
  *  3. index.html 첫 화면에 연습 목록(guide 로 가는 일반 링크)을 HTML 로 미리 넣음
@@ -67,10 +67,10 @@ const OG_IMAGE = BASE + 'img/og.png';
 
 // ---------- 첫 화면 묶음 (index.html 이 이 순서대로 카드를 그림) ----------
 const GROUPS = [
-  { name: '처음이라면 여기부터', sub: '가장 쉬운 연습', ids: ['cafe'] },
-  { name: '가게 키오스크', sub: '햄버거 · 영화관 · 마트', ids: ['fastfood', 'cinema', 'mart'] },
-  { name: '은행 · 병원 · 역 · 관공서', sub: '', ids: ['hospital', 'hospay', 'atm', 'civil', 'train'] },
-  { name: '휴대폰', sub: '배달 앱 · 사기 문자', ids: ['delivery', 'smishing'] },
+  { name: '처음이라면', ids: ['cafe'] },
+  { name: '가게', ids: ['fastfood', 'cinema', 'mart'] },
+  { name: '병원·은행·역·주민센터', ids: ['hospital', 'hospay', 'atm', 'civil', 'train'] },
+  { name: '휴대폰', ids: ['delivery', 'smishing'] },
 ];
 
 // ---------- 연습별 검색용 제목·설명 (설명은 80~120자) ----------
@@ -121,10 +121,10 @@ const PAGES = [
     desc: '디지털 연습장 이용 안내와 개인정보 처리 안내예요. 이름·전화번호 같은 개인정보를 받지 않고, 연습 완료 기록은 그 기기의 브라우저에만 남아요. 화면 속 가게·기관 이름은 모두 가상이에요.' },
   { file: 'practice.html', url: 'practice.html', index: false,
     title: '연습 화면 | 디지털 연습장',
-    desc: '디지털 연습장의 연습 화면이에요. 따라 하기는 누를 곳을 알려 주고, 혼자 해보기는 힌트 없이 미션을 해요. 연습별 사용법 글은 안내 페이지에서 볼 수 있어요. 틀려도 괜찮아요.' },
+    desc: '디지털 연습장의 연습 화면이에요. 알려 주며 하기는 누를 곳을 알려 주고, 혼자서 해 보기는 힌트 없이 오늘의 과제를 해요. 연습별 사용법 글은 안내 페이지에서 볼 수 있어요. 틀려도 괜찮아요.' },
   { file: 'print.html', url: 'print.html', index: false,
     title: '단계 설명 인쇄 | 디지털 연습장',
-    desc: '연습마다 A4 한 장짜리 단계 설명을 인쇄하는 화면이에요. 화면에 보이는 것과 누를 곳, 알아 두면 좋은 점, 혼자 해보기 미션을 표로 정리해 수업 자료로 나눠 줄 수 있어요.' },
+    desc: '연습마다 A4 한 장짜리 단계 설명을 인쇄하는 화면이에요. 화면에 보이는 것과 누를 곳, 알아 두면 좋은 점, 혼자서 해 보기 과제을 표로 정리해 수업 자료로 나눠 줄 수 있어요.' },
   { file: 'certificate.html', url: 'certificate.html', index: false,
     title: '수료증 만들기 | 디지털 연습장',
     desc: '디지털 연습장 수료증 만들기 화면이에요. 이름과 날짜를 넣고 끝낸 연습을 확인해 A4로 인쇄해요. 입력한 이름은 저장하거나 보내지 않고 이 화면 안에서만 쓰여요. 수업 마무리에 쓰세요.' },
@@ -141,23 +141,23 @@ const guideUrl = (id) => 'guide/' + id + '.html';
 function stepsTable(p, idPrefix) {
   const rows = DP.path(p).map((r, i) =>
     '      <tr id="' + idPrefix + (i + 1) + '"><td class="n">' + (i + 1) + '</td><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>').join('\n');
-  return '    <table class="steps">\n      <caption>' + esc(p.place) + '(가상) 기준, 미션 1 따라 하기 순서</caption>\n' +
+  return '    <table class="steps">\n      <caption>' + esc(p.place) + '(가상) 기준, 과제 1 알려 주며 하기 순서</caption>\n' +
     '      <thead><tr><th scope="col">순서</th><th scope="col">화면에 보이는 것</th><th scope="col">할 일 (누를 곳)</th></tr></thead>\n' +
     '      <tbody>\n' + rows + '\n      </tbody>\n    </table>';
 }
 function startLinks(p, label) {
   const q = 'id=' + encodeURIComponent(p.id);
   return '    <p class="cta">' +
-    '<a class="go guided" href="../practice.html?' + q + '&amp;mode=guided">' + esc(label || '따라 하기 시작') + '</a>' +
-    '<a class="go solo" href="../practice.html?' + q + '&amp;mode=solo">혼자 해보기</a>' +
+    '<a class="go guided" href="../practice.html?' + q + '&amp;mode=guided">' + esc(label || '알려 주며 하기 시작') + '</a>' +
+    '<a class="go solo" href="../practice.html?' + q + '&amp;mode=solo">혼자서 해 보기</a>' +
     '<a class="go plain" href="../print.html?' + q + '">인쇄용 단계 설명</a></p>';
 }
-function staticFooter(prefix) {
+function staticFooter(prefix, noNav) {
   const contact = [];
   if (SITE.email) contact.push('<a href="mailto:' + esc(SITE.email) + '">' + esc(SITE.email) + '</a>');
   if (SITE.phone) contact.push('<a href="tel:' + esc(SITE.phone.replace(/[^0-9+]/g, '')) + '">' + esc(SITE.phone) + '</a>');
-  return '<footer class="site-foot" id="foot">\n' +
-    '  <nav class="foot-links" aria-label="안내"><a href="' + prefix + 'index.html">처음 화면 (연습 고르기)</a><a href="' + prefix + 'intro.html">기관·강사 도입 안내</a><a href="' + prefix + 'curriculum.html">4차시 교육과정안</a><a href="' + prefix + 'teacher.html">강사용 화면</a><a href="' + prefix + 'terms.html">이용 안내·개인정보</a></nav>\n' +
+  return '<footer class="site-foot" id="foot">\n' + (noNav ? '' :
+    '  <nav class="foot-links" aria-label="안내"><a href="' + prefix + 'index.html">처음 화면 (연습 고르기)</a><a href="' + prefix + 'intro.html">기관·강사 도입 안내</a><a href="' + prefix + 'curriculum.html">4차시 교육과정안</a><a href="' + prefix + 'teacher.html">강사용 화면</a><a href="' + prefix + 'terms.html">이용 안내·개인정보</a></nav>\n') +
     (contact.length ? '  <p>문의 ' + contact.join(' · ') + '</p>\n' : '') +
     '  <p>' + esc(NAME) + (SITE.owner ? ' · ' + esc(SITE.owner) : '') + ' · 화면 속 가게·기관 이름은 모두 가상이에요.</p>\n' +
     '</footer>';
@@ -202,10 +202,10 @@ function buildGuide(p) {
   let variantHtml = '';
   vs.forEach((v) => {
     variantHtml += '\n  <section aria-labelledby="other-' + esc(v.id) + '">\n' +
-      '    <h2 id="other-' + esc(v.id) + '">다른 기계로도 연습하기 (B형 · ' + esc(v.place) + ')</h2>\n' +
-      '    <p>' + esc(v.summary) + ' 난이도: ' + esc(v.level || '') + ', ' + DP.path(v).length + '단계. 미션은 위와 같아요.</p>\n' +
-      '    <p>가게마다 기계 모양과 버튼 자리가 달라요. A형에 익숙해지면 B형으로도 해 보세요.</p>\n' +
-      '    <h3>B형 단계별 설명</h3>\n' + stepsTable(v, 'b-step-') + '\n' + startLinks(v, 'B형 따라 하기 시작') + '\n  </section>';
+      '    <h2 id="other-' + esc(v.id) + '">다른 기계로도 연습하기 (다른 모양 기계 · ' + esc(v.place) + ')</h2>\n' +
+      '    <p>' + esc(v.summary) + ' 난이도: ' + esc(v.level || '') + ', ' + DP.path(v).length + '단계. 오늘의 과제는 위와 같아요.</p>\n' +
+      '    <p>가게마다 기계 모양과 버튼 자리가 달라요. 처음 기계에 익숙해지면 다른 모양 기계로도 해 보세요.</p>\n' +
+      '    <h3>다른 모양 기계 단계별 설명</h3>\n' + stepsTable(v, 'b-step-') + '\n' + startLinks(v, '다른 모양 기계 알려 주며 하기 시작') + '\n  </section>';
   });
   const html = '<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
     '<title>' + esc(title) + '</title>\n' +
@@ -223,17 +223,17 @@ function buildGuide(p) {
     '    <li><b>장소</b> ' + esc(p.place) + ' (가상 이름)</li>\n' +
     '    <li><b>난이도</b> ' + esc(p.level || '') + '</li>\n' +
     '    <li><b>단계</b> ' + path.length + '단계</li>\n' +
-    '    <li><b>미션</b> ' + missions.length + '개</li>\n' + (vs.length ? '    <li><b>다른 기계</b> B형 있음</li>\n' : '') +
+    '    <li><b>과제</b> ' + missions.length + '개</li>\n' + (vs.length ? '    <li><b>다른 기계</b> 다른 모양 기계 있음</li>\n' : '') +
     '  </ul>\n' +
     '  <p class="sum">' + esc(p.summary) + '</p>\n' +
-    '  <p>설치 없이 인터넷 주소만 열면 돼요. 화면과 숫자는 모두 연습용이라 틀려도 괜찮아요. ‘따라 하기’는 누를 곳을 알려 주고, ‘혼자 해보기’는 힌트 없이 미션을 해요.</p>\n' +
+    '  <p>설치 없이 인터넷 주소만 열면 돼요. 화면과 숫자는 모두 연습용이라 틀려도 괜찮아요. ‘알려 주며 하기’는 누를 곳을 알려 주고, ‘혼자서 해 보기’는 힌트 없이 오늘의 과제를 해요.</p>\n' +
     startLinks(p) + '\n' +
     '  <section aria-labelledby="steps">\n    <h2 id="steps">단계별 설명</h2>\n' +
-    '    <p>따라 하기 (미션 1): ' + esc(missions[0].text) + '</p>\n' + stepsTable(p, 'step-') + '\n  </section>\n' +
+    '    <p>알려 주며 하기 (과제 1): ' + esc(missions[0].text) + '</p>\n' + stepsTable(p, 'step-') + '\n  </section>\n' +
     ((p.tips || []).length ? '  <section aria-labelledby="tips">\n    <h2 id="tips">꼭 알아 둘 점</h2>\n    <ul class="tips">\n' +
       p.tips.map((t) => '      <li>' + esc(t) + '</li>').join('\n') + '\n    </ul>\n  </section>\n' : '') +
-    '  <section aria-labelledby="missions">\n    <h2 id="missions">미션 목록</h2>\n' +
-    '    <p>‘혼자 해보기’를 누르면 아래 미션 가운데 하나를 골라요. 끝나면 미션과 다르게 고른 곳을 알려 드려요.</p>\n    <ol class="missions">\n' +
+    '  <section aria-labelledby="missions">\n    <h2 id="missions">오늘의 과제 목록</h2>\n' +
+    '    <p>‘혼자서 해 보기’를 누르면 아래 과제 가운데 하나를 골라요. 끝나면 오늘의 과제와 다르게 고른 곳을 알려 드려요.</p>\n    <ol class="missions">\n' +
     missions.map((m) => '      <li><b>' + esc(m.title) + '</b> — ' + esc(m.text) + '</li>').join('\n') + '\n    </ol>\n  </section>' +
     variantHtml + '\n' +
     '  <section aria-labelledby="more">\n    <h2 id="more">다른 연습</h2>\n    <ul class="more">\n' + others + '\n    </ul>\n  </section>\n' +
@@ -281,23 +281,28 @@ function staticList() {
   const used = {};
   const groups = GROUPS.map((g) => ({ g, list: g.ids.filter((id) => DP.byId[id]).map((id) => { used[id] = 1; return DP.byId[id]; }) }));
   const rest = bases.filter((p) => !used[p.id]);
-  if (rest.length) groups.push({ g: { name: '그 밖의 연습', sub: '' }, list: rest });
-  return '<!-- practice-list:start (tools/build-guides.js 가 만듦. 자바스크립트가 켜지면 이 목록을 읽어 카드로 꾸며요) -->\n' +
-    groups.filter((x) => x.list.length).map((x) =>
-      '<section class="group" data-group data-name="' + esc(x.g.name) + '" data-sub="' + esc(x.g.sub || '') + '" data-ids="' + x.list.map((p) => p.id).join(' ') + '">\n' +
-      '  <h2>' + esc(x.g.name) + (x.g.sub ? ' <small>' + esc(x.g.sub) + '</small>' : '') + '</h2>\n  <ul class="static-list">\n' +
-      x.list.map((p) => '    <li><a href="' + guideUrl(p.id) + '">' + esc((GUIDE_SEO[p.id] || { h1: p.title }).h1) + '</a> — ' + esc(p.summary) +
-        ' <a href="practice.html?id=' + encodeURIComponent(p.id) + '&amp;mode=guided">따라 하기</a></li>').join('\n') +
+  if (rest.length) groups.push({ g: { name: '그 밖의 연습' }, list: rest });
+  // 타일 = 그림 + 이름 (+ 다 했으면 ✓). 한 번 누르면 그 연습의 시작 창으로
+  return '<!-- practice-list:start (tools/build-guides.js 가 만듦. 자바스크립트는 색과 ‘다 했어요’ 표시만 꾸며요) -->\n' +
+    groups.filter((x) => x.list.length).map((x, gi) =>
+      '<section class="group" aria-labelledby="g' + gi + '">\n  <h2 id="g' + gi + '">' + esc(x.g.name) + '</h2>\n  <ul class="tiles">\n' +
+      x.list.map((p) => '    <li><a class="tile" data-id="' + esc(p.id) + '" href="practice.html?id=' + encodeURIComponent(p.id) + '">' +
+        '<span class="pic"><i data-ico="' + esc(p.id) + '"></i></span><span class="t-name">' + esc(p.title) + '</span><span class="t-done" hidden>✓ 다 했어요</span></a></li>').join('\n') +
       '\n  </ul>\n</section>').join('\n') + '\n<!-- practice-list:end -->';
+}
+// '강사님·보호자용' 칸: 연습별 사용법 글(guide) 링크 — 검색로봇도 HTML 에서 바로 읽는다
+function guideLinks() {
+  return '<!-- guide-links:start (tools/build-guides.js 가 만듦) -->\n      <ul class="guide-links">\n' +
+    bases.map((p) => '        <li><a href="' + guideUrl(p.id) + '">' + esc((GUIDE_SEO[p.id] || { h1: p.title }).h1) + '</a></li>').join('\n') +
+    '\n      </ul>\n<!-- guide-links:end -->';
 }
 function setIndexBody() {
   let html = read('index.html');
   const before = html;
-  const list = staticList();
-  if (/<!-- practice-list:start[\s\S]*?<!-- practice-list:end -->/.test(html)) html = html.replace(/<!-- practice-list:start[\s\S]*?<!-- practice-list:end -->/, list);
-  else html = html.replace('<main id="cards"></main>', '<main id="cards">\n' + list + '\n</main>');
-  // 바닥글: 자바스크립트가 없어도 안내 링크가 보이게 (켜지면 DP.footer 가 같은 내용으로 다시 그림)
-  html = html.replace(/<footer class="site-foot" id="foot">[\s\S]*?<\/footer>/, staticFooter(''));
+  html = html.replace(/<!-- practice-list:start[\s\S]*?<!-- practice-list:end -->/, () => staticList());
+  html = html.replace(/<!-- guide-links:start[\s\S]*?<!-- guide-links:end -->/, () => guideLinks());
+  // 바닥글: 자바스크립트가 없어도 보이게. 안내 링크는 '강사님·보호자용' 칸에 모았으니 여기서는 뺀다
+  html = html.replace(/<footer class="site-foot" id="foot">[\s\S]*?<\/footer>/, () => staticFooter('', true));
   if (html !== before) write('index.html', html);
 }
 

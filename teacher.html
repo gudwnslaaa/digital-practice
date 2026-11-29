@@ -19,10 +19,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <!-- seo:end -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%2317324d%22/%3E%3Ctext x=%2250%22 y=%2267%22 font-size=%2248%22 text-anchor=%22middle%22 fill=%22%23fff%22 font-weight=%22700%22%3E연%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/design-settings.css?v=20261203">
+<link rel="stylesheet" href="css/design-settings.css?v=20261205">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17324d">
-<link rel="stylesheet" href="css/common.css?v=20261203">
+<link rel="stylesheet" href="css/common.css?v=20261205">
 <style>
   .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; display: grid; gap: 28px; }
   .wrap h2 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 10px; }
@@ -115,9 +115,9 @@
     <ol class="steps-list">
       <li><b>소리 준비 (5분)</b><span>휴대폰 소리를 키우고, 첫 화면의 ‘소리 확인하기’를 눌러 봐요. 카카오톡으로 받은 주소라면 위쪽 안내의 ‘크롬으로 열기’를 눌러요. 아이폰은 옆 무음 스위치를 확인해요.</span></li>
       <li><b>접속 (5분)</b><span>위 QR을 휴대폰 카메라로 비추고, 뜨는 주소를 눌러요. QR이 어려운 분께는 주소를 불러 드리거나 문자로 보내요.</span></li>
-      <li><b>따라 하기 (15분)</b><span>노란 테두리와 ‘여기’ 표시를 따라 끝까지 해요. 잘못 눌러 화면이 넘어가면 ‘되돌리기’를 눌러요. 글씨가 작으면 위쪽 ‘크게’를 눌러요.</span></li>
-      <li><b>혼자 해보기 + 미션 (15분)</b><span>미션을 하나 골라 힌트 없이 해 봐요. 끝나면 ‘미션과 다른 곳’을 같이 보고, 막히면 세 번 틀린 뒤 나오는 ‘힌트 보기’를 써요.</span></li>
-      <li><b>다른 기계로 한 번 더 (선택)</b><span>카페·햄버거·기차는 버튼 자리가 다른 ‘B형’ 기계가 있어요. A형 미션을 끝내면 칭찬 화면에서 바로 권해요. “기계마다 생김새는 달라도 묻는 것은 같다”는 걸 느끼게 해 주세요.</span></li>
+      <li><b>알려 주며 하기 (15분)</b><span>노란 테두리와 ‘여기’ 표시를 따라 끝까지 해요. 잘못 눌러 화면이 넘어가면 ‘되돌리기’를 눌러요. 글씨가 작으면 위쪽 ‘크게’를 눌러요.</span></li>
+      <li><b>혼자서 해 보기 + 오늘의 과제 (15분)</b><span>오늘의 과제를 하나 골라 힌트 없이 해 봐요. 끝나면 ‘오늘의 과제와 다른 곳’을 같이 보고, 막히면 세 번 틀린 뒤 나오는 ‘힌트 보기’를 써요.</span></li>
+      <li><b>다른 기계로 한 번 더 (선택)</b><span>카페·햄버거·기차는 버튼 자리가 다른 ‘다른 모양 기계’ 기계가 있어요. 처음 기계 오늘의 과제를 끝내면 칭찬 화면에서 바로 권해요. “기계마다 생김새는 달라도 묻는 것은 같다”는 걸 느끼게 해 주세요.</span></li>
       <li><b>가짜 문자 구별하기 (10분, 따로 해도 좋아요)</b><span>문자 10개를 보고 ‘안전해요 / 의심돼요’를 골라요. 링크를 눌러도 아무 데도 가지 않고 경고 화면만 나와요. 끝에 112·118 안내를 함께 읽어요.</span></li>
       <li><b>정리 (10분)</b><span>인쇄한 단계 설명으로 복습해요. 진짜 기계에서 헷갈리는 것(남은 시간, ‘추가하기’ 권유 창, 작은 ‘추가 안 함’·＋/− 버튼, 포인트 적립)을 다시 짚어 줘요.</span></li>
     </ol>
@@ -127,7 +127,7 @@
     <h2>연습 목록</h2>
     <div class="table-wrap">
       <table>
-        <thead><tr><th>연습</th><th>가상 이름</th><th>단계 · 미션</th><th>바로 가기</th></tr></thead>
+        <thead><tr><th>연습</th><th>가상 이름</th><th>단계 · 과제</th><th>바로 가기</th></tr></thead>
         <tbody id="rows"></tbody>
       </table>
     </div>
@@ -152,23 +152,23 @@
 </div>
 
 <footer class="site-foot" id="foot"></footer>
-<script src="js/site-config.js?v=20261203"></script>
-<script src="js/engine.js?v=20261203"></script>
-<script src="js/qr.js?v=20261203"></script>
-<script src="js/practices/cafe.js?v=20261203"></script>
-<script src="js/practices/cafe-b.js?v=20261203"></script>
-<script src="js/practices/fastfood.js?v=20261203"></script>
-<script src="js/practices/fastfood-b.js?v=20261203"></script>
-<script src="js/practices/train.js?v=20261203"></script>
-<script src="js/practices/train-b.js?v=20261203"></script>
-<script src="js/practices/hospital.js?v=20261203"></script>
-<script src="js/practices/atm.js?v=20261203"></script>
-<script src="js/practices/delivery.js?v=20261203"></script>
-<script src="js/practices/cinema.js?v=20261203"></script>
-<script src="js/practices/civil.js?v=20261203"></script>
-<script src="js/practices/smishing.js?v=20261203"></script>
-<script src="js/practices/mart.js?v=20261203"></script>
-<script src="js/practices/hospay.js?v=20261203"></script>
+<script src="js/site-config.js?v=20261205"></script>
+<script src="js/engine.js?v=20261205"></script>
+<script src="js/qr.js?v=20261205"></script>
+<script src="js/practices/cafe.js?v=20261205"></script>
+<script src="js/practices/cafe-b.js?v=20261205"></script>
+<script src="js/practices/fastfood.js?v=20261205"></script>
+<script src="js/practices/fastfood-b.js?v=20261205"></script>
+<script src="js/practices/train.js?v=20261205"></script>
+<script src="js/practices/train-b.js?v=20261205"></script>
+<script src="js/practices/hospital.js?v=20261205"></script>
+<script src="js/practices/atm.js?v=20261205"></script>
+<script src="js/practices/delivery.js?v=20261205"></script>
+<script src="js/practices/cinema.js?v=20261205"></script>
+<script src="js/practices/civil.js?v=20261205"></script>
+<script src="js/practices/smishing.js?v=20261205"></script>
+<script src="js/practices/mart.js?v=20261205"></script>
+<script src="js/practices/hospay.js?v=20261205"></script>
 <script>
 (function () {
   const PUBLIC = DP.site.publicUrl || 'https://gudwnslaaa.github.io/digital-practice/';
@@ -184,7 +184,7 @@
   document.getElementById('local-note').hidden = !local;
 
   const targets = [{ key: 'home', name: '디지털 연습장 (첫 화면)', path: '' }].concat(DP.practices.map(function (p) {
-    return { key: p.id, name: p.title + ' · 따라 하기', path: 'practice.html?id=' + p.id + '&mode=guided' };
+    return { key: p.id, name: p.title + ' · 알려 주며 하기', path: 'practice.html?id=' + p.id + '&mode=guided' };
   }));
   let current = targets[0];
 
@@ -244,9 +244,9 @@
     const u = 'practice.html?id=' + encodeURIComponent(p.id);
     const r = rec[p.id];
     return '<tr><td><span class="name">' + DP.icon(p.id) + esc(p.title) + '</span></td><td>' + esc(p.place) + '</td>' +
-      '<td>' + DP.path(p).length + '단계 · 미션 ' + DP.missionsOf(p).length + '개' + (p.timer ? ' · 남은 시간 ' + p.timer + '초' : '') +
+      '<td>' + DP.path(p).length + '단계 · 과제 ' + DP.missionsOf(p).length + '개' + (p.timer ? ' · 남은 시간 ' + p.timer + '초' : '') +
       (r ? '<br><small>이 기기에서 ' + ((r.guided || 0) + (r.solo || 0)) + '번 끝냄</small>' : '') + '</td>' +
-      '<td><span class="links"><a class="tool" href="' + u + '&mode=guided">따라 하기</a><a class="tool" href="' + u + '&mode=solo">혼자 해보기</a>' +
+      '<td><span class="links"><a class="tool" href="' + u + '&mode=guided">알려 주며 하기</a><a class="tool" href="' + u + '&mode=solo">혼자서 해 보기</a>' +
       '<a class="tool" href="' + u + '&mode=guided&demo=1">시연</a>' +
       '<a class="tool" href="print.html?id=' + encodeURIComponent(p.id) + '">' + DP.icon('print') + '인쇄</a></span></td></tr>';
   }).join('');

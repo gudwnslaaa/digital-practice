@@ -1,5 +1,5 @@
-/* 기차표 B형 — 가상 철도 '바람철도' 승차권 발매기
- * A형(한빛철도)과 같은 미션, 다른 순서·배치: 날짜와 사람 수를 먼저 묻고 도착역은 나중에,
+/* 기차표 다른 모양 기계 — 가상 철도 '바람철도' 승차권 발매기
+ * 처음 기계(한빛철도)와 같은 과제, 다른 순서·배치: 날짜와 사람 수를 먼저 묻고 도착역은 나중에,
  * 도착역은 왼쪽 세로 목록, '선택 완료'와 '결제'는 오른쪽 위, '표 내용' 대신 '예매 내역'.
  */
 (function () {
@@ -105,9 +105,9 @@
   DP.register({
     id: 'train-b',
     variantOf: 'train',
-    title: '기차표 예매 (B형)',
+    title: '기차표 예매 (다른 모양 기계)',
     place: '바람철도',
-    summary: 'A형과 같은 표를 순서가 다른 기계에서 사요. 날짜·인원을 먼저, 도착역은 왼쪽 세로 목록, 선택 완료·결제 버튼은 오른쪽 위예요.',
+    summary: '처음 기계와 같은 표를 순서가 다른 기계에서 사요. 날짜·인원을 먼저, 도착역은 왼쪽 세로 목록, 선택 완료·결제 버튼은 오른쪽 위예요.',
     level: '어려움',
     device: 'kiosk',
     timer: 120,
@@ -123,7 +123,7 @@
     steps: [
       { say: '바람철도 발매기예요. 오른쪽 ‘승차권 예매’를 눌러요. 왼쪽은 미리 산 표를 찾는 버튼이에요.', ask: '표를 새로 사요.', target: 'start',
         apply: function (a, s) { s.screen = 'date'; }, print: ['‘예매한 표 찾기 / 승차권 예매’.', '오른쪽 ‘승차권 예매’를 누른다.'] },
-      { say: '이 기계는 날짜를 먼저 물어요. 작은 글씨 ‘내일’이 있는 줄을 눌러요.', ask: '타는 날을 미션대로 골라요. 작은 글씨(오늘·내일·모레)를 보세요.',
+      { say: '이 기계는 날짜를 먼저 물어요. 작은 글씨 ‘내일’이 있는 줄을 눌러요.', ask: '타는 날을 과제대로 골라요. 작은 글씨(오늘·내일·모레)를 보세요.',
         target: datePick.target, choose: datePick.choose, set: datePick.set,
         apply: function (a, s) { s.screen = 'people'; }, print: ['날짜가 한 줄씩(월/일, 요일, 오늘·내일).', '‘내일’ 줄을 누른다.'] },
       { say: function (s) {
@@ -132,7 +132,7 @@
           if (t === 'adult:-') return '일반 1명이 미리 들어 있어요. 일반 줄의 ‘−’를 눌러 0명으로 만들어요.';
           return '경로 1명이에요. ‘도착역 고르기’를 눌러요.';
         },
-        ask: '인원을 미션대로 맞추고 ‘도착역 고르기’를 눌러요. 처음에는 일반 1명으로 되어 있어요.',
+        ask: '인원을 과제대로 맞추고 ‘도착역 고르기’를 눌러요. 처음에는 일반 1명으로 되어 있어요.',
         target: peopleTarget,
         choose: function (a) { return /^(adult|senior):[+-]$/.test(a) || a === 'people-ok'; },
         apply: function (a, s) {
@@ -147,14 +147,14 @@
           if (t === 'adult:-') return ['경로 1명 + 일반 1명.', '일반 ‘−’를 눌러 0명으로 만든다.'];
           return ['경로 1명.', '‘도착역 고르기’를 누른다.'];
         } },
-      { say: '도착역은 왼쪽 세로 목록에 있어요. ‘부산’을 눌러요.', ask: '도착역을 미션대로 골라요. 목록이 왼쪽에 세로로 있어요.',
+      { say: '도착역은 왼쪽 세로 목록에 있어요. ‘부산’을 눌러요.', ask: '도착역을 과제대로 골라요. 목록이 왼쪽에 세로로 있어요.',
         target: toPick.target, choose: toPick.choose, set: toPick.set,
         apply: function (a, s) { s.screen = 'trains'; }, print: ['왼쪽 세로 목록: 대전·동대구·부산·광주송정.', '‘부산’을 누른다.'] },
-      { say: '출발 시각이에요. 08:30은 매진이에요. ‘10:00’을 눌러요.', ask: '출발 시각을 미션대로 골라요.',
+      { say: '출발 시각이에요. 08:30은 매진이에요. ‘10:00’을 눌러요.', ask: '출발 시각을 과제대로 골라요.',
         target: trainPick.target, choose: trainPick.choose, set: trainPick.set,
         apply: function (a, s) { s.screen = 'seat'; }, print: ['출발 시각 세 칸. 흐린 칸은 매진.', '‘10:00’을 누른다.'] },
       { say: function (s) { return seatTarget(s) === 'seat-ok' ? '좌석을 골랐어요. 이 기계는 ‘선택 완료’가 오른쪽 위에 있어요.' : '창가 좌석 ‘5A’를 눌러요.'; },
-        ask: '미션대로 좌석을 고르고 ‘선택 완료’를 눌러요. 버튼 자리를 잘 찾아보세요.',
+        ask: '과제대로 좌석을 고르고 ‘선택 완료’를 눌러요. 버튼 자리를 잘 찾아보세요.',
         target: seatTarget,
         choose: function (a, s) { return /^seat:/.test(a) || (a === 'seat-ok' && !!s.seat); },
         apply: function (a, s) { if (a === 'seat-ok') s.screen = 'confirm'; else s.seat = a.slice(5); },

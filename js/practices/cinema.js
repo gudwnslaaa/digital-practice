@@ -9,7 +9,7 @@
   const PRICE = { adult: 12000, senior: 7000 };
   const POPCORN = 9000;
   const TAKEN = ['A1', 'A2', 'B3', 'C2', 'C3', 'D5', 'E1'];
-  const EASY = ['D2', 'D3', 'D4', 'B4', 'B5']; // 미션에 자리가 정해지지 않았을 때 힌트로 보여 줄 자리
+  const EASY = ['D2', 'D3', 'D4', 'B4', 'B5']; // 오늘의 과제에 자리가 정해지지 않았을 때 힌트로 보여 줄 자리
   function movie(id) { return MOVIES.find(function (m) { return m.id === id; }) || MOVIES[0]; }
   function timeLabel(id) { const t = TIMES.find(function (x) { return x[0] === id; }); return t ? t[1] : ''; }
   function people(s) { return s.adult + s.senior; }
@@ -154,7 +154,7 @@
         apply: function (a, s) { s.screen = 'movie'; },
         wrong: function (a) { return a === 'print' ? '‘미리 산 표 뽑기’는 휴대폰으로 미리 예매했을 때 써요. 이번에는 ‘영화 표 사기’를 눌러요.' : null; },
         print: ['‘영화 표 사기 / 미리 산 표 뽑기 / 팝콘·음료 사기’.', '‘영화 표 사기’를 누른다.'] },
-      { say: '볼 영화를 골라요. ‘봄날의 기차’를 눌러요.', ask: '미션의 영화를 골라요.',
+      { say: '볼 영화를 골라요. ‘봄날의 기차’를 눌러요.', ask: '과제에 나온 영화를 골라요.',
         target: moviePick.target, choose: moviePick.choose, set: moviePick.set,
         apply: function (a, s) { s.screen = 'time'; },
         print: ['영화 목록: 제목, 관람 나이, 상영 시간(분).', '‘봄날의 기차’를 누른다.'] },
@@ -166,7 +166,7 @@
           const t = peopleTarget(s);
           return t === 'people-ok' ? '2명이 됐어요. ‘자리 고르러 가기’를 눌러요.' : '두 명이 볼 거예요. 일반 줄의 ‘+’를 눌러 2명으로 만들어요.';
         },
-        ask: '보는 사람 수를 미션대로 맞추고 ‘자리 고르러 가기’를 눌러요.',
+        ask: '보는 사람 수를 과제대로 맞추고 ‘자리 고르러 가기’를 눌러요.',
         target: peopleTarget,
         choose: function (a) { return /^(adult|senior):[+-]$/.test(a) || a === 'people-ok'; },
         apply: function (a, s) {
@@ -199,7 +199,7 @@
             : ['위쪽이 스크린, 자리 A~E줄 1~5번. ✕는 팔린 자리.', '‘E3’, ‘E4’를 차례로 누른다. 고른 자리는 색이 바뀐다.'];
         } },
       { say: '팝콘 세트를 권하는 창이에요. 오늘은 필요 없어요. 아래 작은 글씨 ‘추가 안 함’을 눌러요.',
-        ask: '팝콘을 권하는 창이에요. 미션을 보고 골라요. 작은 글씨 버튼도 잘 보세요.',
+        ask: '팝콘을 권하는 창이에요. 오늘의 과제를 보고 골라요. 작은 글씨 버튼도 잘 보세요.',
         target: popcorn.target, choose: popcorn.choose, set: popcorn.set,
         apply: function (a, s) { s.screen = 'point'; },
         print: ['팝콘 세트 권유 창. 큰 ‘추가하기’ 아래 작은 글씨 ‘추가 안 함’.', '필요 없으면 ‘추가 안 함’을 누른다.'] },

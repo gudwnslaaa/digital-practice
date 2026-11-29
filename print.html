@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>단계 설명 인쇄 | 디지털 연습장</title>
 <!-- seo:start (tools/build-guides.js 가 만듦. 고치려면 그 파일을 고치고 다시 실행) -->
-<meta name="description" content="연습마다 A4 한 장짜리 단계 설명을 인쇄하는 화면이에요. 화면에 보이는 것과 누를 곳, 알아 두면 좋은 점, 혼자 해보기 미션을 표로 정리해 수업 자료로 나눠 줄 수 있어요.">
+<meta name="description" content="연습마다 A4 한 장짜리 단계 설명을 인쇄하는 화면이에요. 화면에 보이는 것과 누를 곳, 알아 두면 좋은 점, 혼자서 해 보기 과제을 표로 정리해 수업 자료로 나눠 줄 수 있어요.">
 <meta name="robots" content="noindex,follow">
 <link rel="canonical" href="https://gudwnslaaa.github.io/digital-practice/print.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="디지털 연습장">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="단계 설명 인쇄 | 디지털 연습장">
-<meta property="og:description" content="연습마다 A4 한 장짜리 단계 설명을 인쇄하는 화면이에요. 화면에 보이는 것과 누를 곳, 알아 두면 좋은 점, 혼자 해보기 미션을 표로 정리해 수업 자료로 나눠 줄 수 있어요.">
+<meta property="og:description" content="연습마다 A4 한 장짜리 단계 설명을 인쇄하는 화면이에요. 화면에 보이는 것과 누를 곳, 알아 두면 좋은 점, 혼자서 해 보기 과제을 표로 정리해 수업 자료로 나눠 줄 수 있어요.">
 <meta property="og:url" content="https://gudwnslaaa.github.io/digital-practice/print.html">
 <meta property="og:image" content="https://gudwnslaaa.github.io/digital-practice/img/og.png">
 <meta property="og:image:alt" content="디지털 연습장 — 키오스크를 실제처럼, 틀려도 괜찮게">
@@ -90,22 +90,22 @@
 </div>
 <div id="pages"></div>
 
-<script src="js/site-config.js?v=20261203"></script>
-<script src="js/engine.js?v=20261203"></script>
-<script src="js/practices/cafe.js?v=20261203"></script>
-<script src="js/practices/cafe-b.js?v=20261203"></script>
-<script src="js/practices/fastfood.js?v=20261203"></script>
-<script src="js/practices/fastfood-b.js?v=20261203"></script>
-<script src="js/practices/train.js?v=20261203"></script>
-<script src="js/practices/train-b.js?v=20261203"></script>
-<script src="js/practices/hospital.js?v=20261203"></script>
-<script src="js/practices/atm.js?v=20261203"></script>
-<script src="js/practices/delivery.js?v=20261203"></script>
-<script src="js/practices/cinema.js?v=20261203"></script>
-<script src="js/practices/civil.js?v=20261203"></script>
-<script src="js/practices/smishing.js?v=20261203"></script>
-<script src="js/practices/mart.js?v=20261203"></script>
-<script src="js/practices/hospay.js?v=20261203"></script>
+<script src="js/site-config.js?v=20261205"></script>
+<script src="js/engine.js?v=20261205"></script>
+<script src="js/practices/cafe.js?v=20261205"></script>
+<script src="js/practices/cafe-b.js?v=20261205"></script>
+<script src="js/practices/fastfood.js?v=20261205"></script>
+<script src="js/practices/fastfood-b.js?v=20261205"></script>
+<script src="js/practices/train.js?v=20261205"></script>
+<script src="js/practices/train-b.js?v=20261205"></script>
+<script src="js/practices/hospital.js?v=20261205"></script>
+<script src="js/practices/atm.js?v=20261205"></script>
+<script src="js/practices/delivery.js?v=20261205"></script>
+<script src="js/practices/cinema.js?v=20261205"></script>
+<script src="js/practices/civil.js?v=20261205"></script>
+<script src="js/practices/smishing.js?v=20261205"></script>
+<script src="js/practices/mart.js?v=20261205"></script>
+<script src="js/practices/hospay.js?v=20261205"></script>
 <script>
 (function () {
   const esc = DP.ui.esc;
@@ -126,13 +126,13 @@
     return '<section class="page">' +
       '<div class="head"><span class="em" aria-hidden="true">' + DP.icon(p.id) + '</span><div><h1>' + esc(p.title) + ' 연습</h1>' +
       '<p>가상 이름: ' + esc(p.place) + ' · ' + path.length + '단계 · 모든 화면은 연습용이에요</p></div></div>' +
-      '<p class="goal">따라 하기 (미션 1): ' + esc(DP.missionsOf(p)[0].text) + '</p>' +
+      '<p class="goal">알려 주며 하기 (과제 1): ' + esc(DP.missionsOf(p)[0].text) + '</p>' +
       '<table><thead><tr><th>순서</th><th>화면에 보이는 것</th><th>할 일 (누를 곳)</th></tr></thead><tbody>' + rows + '</tbody></table>' +
       '<div class="extra">' +
       (tips ? '<div class="tips"><h2>알아 두면 좋아요</h2><ul>' + tips + '</ul></div>' : '') +
-      '<div class="tips missions"><h2>혼자 해보기 미션 (1번은 위 표와 같아요)</h2><ol start="2">' + DP.missionsOf(p).slice(1).map(function (m) { return '<li><b>' + esc(m.title) + '</b> — ' + esc(m.text) + '</li>'; }).join('') + '</ol></div>' +
+      '<div class="tips missions"><h2>혼자서 해 보기 과제 (1번은 위 표와 같아요)</h2><ol start="2">' + DP.missionsOf(p).slice(1).map(function (m) { return '<li><b>' + esc(m.title) + '</b> — ' + esc(m.text) + '</li>'; }).join('') + '</ol></div>' +
       '</div>' +
-      '<div class="foot"><span>디지털 연습장 · 따라 하기(힌트 있음) → 혼자 해보기(힌트 없음) 순서로 연습하세요.</span><span>' + esc(url) + '</span></div>' +
+      '<div class="foot"><span>디지털 연습장 · 알려 주며 하기(힌트 있음) → 혼자서 해 보기(힌트 없음) 순서로 연습하세요.</span><span>' + esc(url) + '</span></div>' +
       '</section>';
   }).join('');
 

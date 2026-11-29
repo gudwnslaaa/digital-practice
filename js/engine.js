@@ -4,18 +4,18 @@
  *   id, title, place(가상 가게 이름), summary, level, device('kiosk'|'phone'), banner?,
  *   theme: { brand, ink, soft }, tips: [인쇄용 알아둘 점],
  *   timer?: 화면마다 남은 시간(초). 키오스크처럼 가만히 있으면 처음으로 돌아가는 기계에 쓴다.
- *   missions: [{ id, title, text, ...정답 값 }]  첫 번째가 '따라 하기' 와 인쇄 설명의 기본 미션
- *   check: [{ key, label, show(v), get?(state) }]  혼자 해보기가 끝나면 미션 값과 비교할 것
- *   init(): 처음 상태 (엔진이 state.m 에 지금 미션을 넣어 준다), render(state, ui): 화면 HTML,
+ *   missions: [{ id, title, text, ...정답 값 }]  첫 번째가 '알려 주며 하기' 와 인쇄 설명의 기본 오늘의 과제
+ *   check: [{ key, label, show(v), get?(state) }]  혼자서 해 보기가 끝나면 오늘의 과제 값과 비교할 것
+ *   init(): 처음 상태 (엔진이 state.m 에 지금 오늘의 과제를 넣어 준다), render(state, ui): 화면 HTML,
  *   onFree(act, state): 틀린 것도 맞은 것도 아닌 '둘러보기' 누름 (선택),
  *   steps: [{
- *     say      따라 하기 안내 (문자열 또는 state => 문자열)
- *     ask?     혼자 해보기 때 안내 (정답을 말하지 않는 물음)
+ *     say      알려 주며 하기 안내 (문자열 또는 state => 문자열)
+ *     ask?     혼자서 해 보기 때 안내 (정답을 말하지 않는 물음)
  *     target   반짝일 버튼 이름 (또는 state => 이름)
  *     accept?  (act, state) => 이 단계에서 맞게 누른 것인지 (없으면 act === target)
- *     choose?  (act, state) => 미션과 다를 수는 있어도 '고를 수 있는' 버튼인지.
- *              혼자 해보기: 받아들여 진행하고, 끝에 미션과 비교한다.
- *              따라 하기: 화면은 바뀌지만 '되돌리기'를 눌러 돌아가게 한다.
+ *     choose?  (act, state) => 오늘의 과제와 다를 수는 있어도 '고를 수 있는' 버튼인지.
+ *              혼자서 해 보기: 받아들여 진행하고, 끝에 오늘의 과제와 비교한다.
+ *              알려 주며 하기: 화면은 바뀌지만 '되돌리기'를 눌러 돌아가게 한다.
  *     apply?, done?, note?, wrong?, skip?(state) => 이 단계를 건너뛸지
  *     print: [화면 설명, 할 일]
  *   }]
@@ -65,7 +65,7 @@
 
   // ---------- 설정: 글씨 크기, 소리 ----------
   const settings = {
-    get size() { return store.get('size', 0); },
+    get size() { return store.get('size', 1); },   // 처음 쓰는 기기는 '크게'
     set size(v) { store.set('size', v); applySettings(); },
     get voice() { return store.get('voice', true); },
     set voice(v) { store.set('voice', !!v); applySettings(); },
@@ -80,9 +80,8 @@
     document.querySelectorAll('[data-slow-btn]').forEach(function (b) {
       b.setAttribute('aria-pressed', String((b.dataset.slowBtn === '1') === settings.slow));
     });
-    document.querySelectorAll('[data-voice-btn]').forEach(function (b) {
-      b.setAttribute('aria-pressed', String(settings.voice));
-      b.innerHTML = settings.voice ? icon('speaker') + '소리 켜짐' : icon('mute') + '소리 꺼짐';
+    document.querySelectorAll('[data-voice-set]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String((b.dataset.voiceSet === '1') === settings.voice));
     });
   }
   function bindSettingButtons(root) {
@@ -95,10 +94,12 @@
         speak(settings.slow ? '이제 천천히 말할게요.' : '보통 빠르기로 말할게요.', true);
       });
     });
-    root.querySelectorAll('[data-voice-btn]').forEach(function (b) {
+    root.querySelectorAll('[data-voice-set]').forEach(function (b) {
       b.addEventListener('click', function () {
-        settings.voice = !settings.voice;
-        if (settings.voice) speak('소리 안내를 켰어요.'); else stopSpeak();
+        const on = b.dataset.voiceSet === '1';
+        if (on === settings.voice) return;
+        settings.voice = on;
+        if (on) speak('소리 안내를 켰어요.'); else stopSpeak();
       });
     });
     applySettings();
@@ -136,6 +137,9 @@
     delivery: '<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><path d="M10 8h4M10 11h4"/>',
     cinema: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9.5h18M3 14.5h18M7.5 5v4.5M16.5 5v4.5M7.5 14.5V19M16.5 14.5V19"/>',
     civil: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
+    mart: '<path d="M3 4.5h2.5l2.2 10.5h10.3l2-7.5H6.6"/><circle cx="9.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/>',
+    hospay: '<path d="M6 3.5h12v17l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/>',
+    quit: '<path d="M6 6l12 12M18 6L6 18"/>',
   };
   function icon(name, cls) {
     return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || ICONS[String(name).replace(/-b$/, '')] || '') + '</svg>';
@@ -362,7 +366,7 @@
   };
 
   // ---------- 단계 도우미 ----------
-  // 여러 개 중 하나 고르기: map = { 버튼이름: 값 }. 정답은 지금 미션의 값.
+  // 여러 개 중 하나 고르기: map = { 버튼이름: 값 }. 정답은 지금 과제에 나온 값.
   function pick(key, map) {
     return {
       target: function (s) {
@@ -373,7 +377,7 @@
       set: function (a, s) { s[key] = map[a]; },
     };
   }
-  // − 숫자 + 로 미션의 수만큼 맞추고 next 를 누르는 단계
+  // − 숫자 + 로 과제에 나온 수만큼 맞추고 next 를 누르는 단계
   function countStep(o) {
     const min = o.min == null ? 1 : o.min, max = o.max == null ? 9 : o.max;
     function goal(s) { return s.m[o.key] == null ? o.base : s.m[o.key]; }
@@ -396,7 +400,7 @@
 
   // ---------- 연습 실행 ----------
   let P = null;          // 지금 연습
-  let mode = 'guided';   // guided: 따라 하기 / solo: 혼자 해보기
+  let mode = 'guided';   // guided: 알려 주며 하기 / solo: 혼자서 해 보기
   let missionIndex = 0;
   let state = null;
   let stepIndex = 0;
@@ -408,7 +412,7 @@
   let doneTimer = 0;
   let demoHist = [], demoSnap = null; // 강사 시연용 '이전 단계'
   let undoSnap = null;
-  let lastAct = null;    // 마지막에 누른 화면 버튼 (키보드 초점 되찾기용)   // 따라 하기에서 다른 것을 골라 화면이 바뀌었을 때, 돌아갈 상태
+  let lastAct = null;    // 마지막에 누른 화면 버튼 (키보드 초점 되찾기용)   // 알려 주며 하기에서 다른 것을 골라 화면이 바뀌었을 때, 돌아갈 상태
   let noRecord = false;  // 자동 점검 때는 기록하지 않음
   let els = {};
 
@@ -446,10 +450,10 @@
     els.screen.style.setProperty('--brand', t.brand || '#2f5d9e');
     els.screen.style.setProperty('--brand-ink', t.ink || '#ffffff');
     els.screen.style.setProperty('--brand-soft', t.soft || '#eaf0f8');
-    els.modeBadge.textContent = mode === 'solo' ? '혼자 해보기' : '따라 하기';
+    els.modeBadge.textContent = mode === 'solo' ? '혼자서 해 보기' : '알려 주며 하기';
     els.modeBadge.classList.toggle('solo', mode === 'solo');
     els.mission.hidden = mode !== 'solo';
-    if (mode === 'solo') els.mission.innerHTML = icon('flag') + '<span><b>미션</b> ' + esc(mission().text) + '</span>';
+    if (mode === 'solo') els.mission.innerHTML = icon('flag') + '<span><b>오늘의 과제</b> ' + esc(mission().text) + '</span>';
     clearTimeout(doneTimer);
     els.done.hidden = true;
     els.start.hidden = true;
@@ -470,11 +474,15 @@
     const s = currentStep();
     if (!s) return;
     const say = resolve(mode === 'solo' && s.ask ? s.ask : s.say);
-    // 건너뛰는 단계(미션에 없는 것)는 세지 않는다
+    // 건너뛰는 단계(오늘의 과제에 없는 것)는 세지 않는다
     let before = 0;
     for (let i = 0; i < stepIndex; i++) if (!(P.steps[i].skip && P.steps[i].skip(state))) before++;
-    els.count.textContent = (before + 1) + ' / ' + (before + stepsLeft()) + ' 단계';
-    els.bar.style.width = Math.round(before / (before + stepsLeft()) * 100) + '%';
+    const total = before + stepsLeft();
+    els.count.textContent = before === 0 ? '시작해요' : stepsLeft() <= 3 ? '거의 다 왔어요' : (before + 1) > total / 2 ? '절반 넘었어요' : '잘하고 있어요';
+    els.bar.style.width = Math.round(before / total * 100) + '%';
+    els.progress.setAttribute('aria-valuenow', String(before + 1));
+    els.progress.setAttribute('aria-valuemax', String(total));
+    els.progress.setAttribute('aria-label', '전체 ' + total + '단계 중 ' + (before + 1) + '단계');
     els.say.innerHTML = say;
     els.sub.className = 'say-sub';
     els.sub.innerHTML = '';
@@ -627,7 +635,7 @@
     const alt = !ok && s.choose ? s.choose(name, state) : false;
     if (ok || (alt && mode === 'solo')) { proceed(s, name); return; }
     if (alt) {
-      // 따라 하기에서 미션과 다른 것을 골랐다: 진짜 기계처럼 화면은 넘어가고, 되돌리기로 돌아온다
+      // 알려 주며 하기에서 오늘의 과제와 다른 것을 골랐다: 진짜 기계처럼 화면은 넘어가고, 되돌리기로 돌아온다
       wrongInStep++; wrongTotal++;
       const snap = { state: clone(state), step: stepIndex };
       proceed(s, name);
@@ -677,7 +685,7 @@
     speak(msg);
   }
 
-  // 강사 시연: 단계 앞뒤로 넘기기 (?demo=1, 따라 하기에서만)
+  // 강사 시연: 단계 앞뒤로 넘기기 (?demo=1, 알려 주며 하기에서만)
   const demo = query.get('demo') === '1';
   function demoNext() {
     if (finished || undoSnap || warnOn) return;
@@ -692,7 +700,7 @@
     render(); showStep(true);
   }
 
-  // 혼자 해보기: 미션과 다른 곳 찾기
+  // 혼자서 해 보기: 오늘의 과제와 다른 곳 찾기
   function missionDiffs() {
     const m = state.m;
     return (P.check || []).filter(function (c) {
@@ -721,33 +729,33 @@
     lastResult = { diffs: diffs, success: success };
     const rec = noRecord ? { guided: 1, solo: 0 } : saveRecord(P.id, mode, secs, mission().id, success);
     const mins = Math.floor(secs / 60), rest = secs % 60;
-    els.doneTitle.textContent = mode === 'solo' ? (success ? '미션 성공!' : '끝까지 해냈어요!') : P.title + ' 연습을 끝까지 해냈어요!';
+    els.doneTitle.textContent = mode === 'solo' ? (success ? '과제 성공!' : '끝까지 해냈어요!') : P.title + ' 연습을 끝까지 해냈어요!';
     els.doneStats.innerHTML =
       '<div>걸린 시간<b>' + (mins ? mins + '분 ' : '') + rest + '초</b></div>' +
       '<div>다시 해 본 횟수<b>' + wrongTotal + '번</b></div>' +
       '<div>이 연습 완료<b>' + ((rec.guided || 0) + (rec.solo || 0)) + '번째</b></div>';
     if (mode === 'solo' && !success) {
-      els.doneMsg.textContent = '미션과 조금 다르게 고른 곳이 있어요. 괜찮아요, 아래만 다시 보면 돼요.';
-      els.doneDiffs.innerHTML = '<p class="diff-head">미션과 다른 곳</p><ul>' + diffs.map(function (d) {
-        return '<li><b>' + esc(d.label) + '</b><span>미션: ' + esc(d.want) + '</span><span>고른 것: ' + esc(d.got) + '</span></li>';
+      els.doneMsg.textContent = '오늘의 과제와 조금 다르게 고른 곳이 있어요. 괜찮아요, 아래만 다시 보면 돼요.';
+      els.doneDiffs.innerHTML = '<p class="diff-head">오늘의 과제와 다른 곳</p><ul>' + diffs.map(function (d) {
+        return '<li><b>' + esc(d.label) + '</b><span>오늘의 과제: ' + esc(d.want) + '</span><span>고른 것: ' + esc(d.got) + '</span></li>';
       }).join('') + '</ul>';
     } else if (mode === 'solo') {
-      els.doneMsg.textContent = '‘' + mission().title + '’ 미션을 힌트 없이 그대로 해냈어요. 이제 진짜 기계 앞에서도 할 수 있어요.';
+      els.doneMsg.textContent = '‘' + mission().title + '’ 오늘의 과제를 힌트 없이 그대로 해냈어요. 이제 진짜 기계 앞에서도 할 수 있어요.';
       els.doneDiffs.innerHTML = '';
     } else {
-      els.doneMsg.textContent = '잘하셨어요! 다음에는 ‘혼자 해보기’로 미션에 도전해 보세요.';
+      els.doneMsg.textContent = '잘하셨어요! 다음에는 ‘혼자서 해 보기’로 오늘의 과제에 도전해 보세요.';
       els.doneDiffs.innerHTML = '';
     }
     const check = document.querySelector('.done-check');
     if (check) check.style.display = success ? '' : 'none';
-    els.doneAgain.lastChild.textContent = mode === 'solo' ? '같은 미션 다시 하기' : '한 번 더 하기';
-    els.doneSolo.textContent = mode === 'solo' ? '다른 미션 고르기' : '혼자 해보기로 도전';
-    // A형 기계로 혼자 해보기를 끝냈으면, 화면 배치가 다른 B형 기계를 권한다
+    els.doneAgain.lastChild.textContent = mode === 'solo' ? '같은 과제 다시 하기' : '한 번 더 하기';
+    els.doneSolo.textContent = mode === 'solo' ? '다른 과제 고르기' : '혼자서 해 보기로 도전';
+    // 처음 기계로 혼자서 해 보기를 끝냈으면, 화면 배치가 다른 다른 모양 기계를 권한다
     const other = practices.find(function (x) { return x.variantOf === P.id; });
     if (els.doneOther) {
       els.doneOther.hidden = !(mode === 'solo' && other);
       if (other) els.doneOther.href = 'practice.html?id=' + encodeURIComponent(other.id) + '&mode=solo&mission=' + encodeURIComponent(mission().id);
-      if (other && mode === 'solo') els.doneMsg.textContent += ' 버튼 자리가 다른 기계(' + other.place + ')로도 같은 미션을 해 볼까요?';
+      if (other && mode === 'solo') els.doneMsg.textContent += ' 버튼 자리가 다른 기계(' + other.place + ')로도 같은 과제를 해 볼까요?';
     }
     if (els.doneNext) {
       const nx = success ? nextPractice(P.id) : null;
@@ -761,9 +769,9 @@
       }).length;
       els.doneStamp.textContent = noRecord ? '' : '도장판에 도장 ' + got + '개를 모았어요';
     }
-    // 완료 문구: 미션과 다른 곳이 없으면 늘 같은 문장이라 녹음 파일로 바꿀 수 있다
+    // 완료 문구: 오늘의 과제와 다른 곳이 없으면 늘 같은 문장이라 녹음 파일로 바꿀 수 있다
     const doneText = (success ? '축하해요! ' : '') + els.doneTitle.textContent + ' ' + els.doneMsg.textContent +
-      (diffs.length ? ' ' + diffs.map(function (d) { return d.label + '은 미션에서 ' + d.want + '인데, ' + d.got + '을 골랐어요.'; }).join(' ') : '');
+      (diffs.length ? ' ' + diffs.map(function (d) { return d.label + '은 오늘의 과제에서 ' + d.want + '인데, ' + d.got + '을 골랐어요.'; }).join(' ') : '');
     if (speakHook && success) speakHook(plain(doneText));
     doneTimer = setTimeout(function () {
       els.done.hidden = false;
@@ -774,7 +782,7 @@
   let lastResult = null;
 
   // ---------- 남은 시간 (키오스크처럼) ----------
-  // 혼자 해보기: 0초가 되면 처음 화면으로. 따라 하기: 경고만 보여 주고 기다려 준다.
+  // 혼자서 해 보기: 0초가 되면 처음 화면으로. 알려 주며 하기: 경고만 보여 주고 기다려 준다.
   const fast = query.get('fast') === '1';
   let timeLeft = 0, timerId = 0, warnOn = false;
   function timerLimit() { return P && P.timer ? (fast ? 25 : P.timer) : 0; }
@@ -795,7 +803,7 @@
     els.timer.classList.toggle('low', timeLeft <= warnAt());
   }
   function paused() {
-    return !P || finished || !timerLimit() || !els.start.hidden || !els.done.hidden || document.hidden;
+    return !P || finished || !timerLimit() || !els.start.hidden || !els.done.hidden || (els.quit && !els.quit.hidden) || document.hidden;
   }
   function tick(force) {
     if (force ? (!P || finished || !timerLimit()) : paused()) return;
@@ -842,6 +850,8 @@
       screen: document.getElementById('screen'),
       count: document.getElementById('step-count'),
       bar: document.getElementById('bar'),
+      progress: document.getElementById('progress'),
+      quit: document.getElementById('quit-box'),
       say: document.getElementById('say'),
       sub: document.getElementById('say-sub'),
       mission: document.getElementById('mission'),
@@ -885,15 +895,33 @@
     if (!P) { location.replace('index.html'); return; }
     els.title.textContent = P.title;
     document.getElementById('start-title').textContent = P.title;
-    document.getElementById('start-desc').textContent = P.summary;
-    document.getElementById('print-link').href = 'print.html?id=' + encodeURIComponent(P.id);
+    // 같은 연습의 다른 모양 기계 ↔ 처음 기계
+    const twin = P.variantOf ? byId[P.variantOf] : practices.find(function (x) { return x.variantOf === P.id; });
+    const twinLink = document.getElementById('twin-link');
+    if (twinLink) {
+      twinLink.hidden = !twin;
+      if (twin) {
+        twinLink.href = 'practice.html?id=' + encodeURIComponent(twin.id);
+        twinLink.lastChild.textContent = P.variantOf ? '처음 기계로 하기' : '다른 모양 기계로 하기';
+      }
+    }
+    // ✕ 그만하기: 확인 창
+    const quitBtn = document.getElementById('quit');
+    function closeQuit() { els.quit.hidden = true; resetTimer(); quitBtn.focus(); }
+    quitBtn.addEventListener('click', function () {
+      stopSpeak();
+      els.quit.hidden = false;
+      document.getElementById('quit-stay').focus();
+      speak('그만할까요? 계속하려면 ‘계속하기’, 그만하려면 ‘처음 화면으로’를 눌러요.', true);
+    });
+    document.getElementById('quit-stay').addEventListener('click', closeQuit);
 
-    // 미션 고르기 (혼자 해보기)
+    // 오늘의 과제 고르기 (혼자서 해 보기)
     const list = document.getElementById('mission-list');
     list.innerHTML = missionsOf(P).map(function (ms, i) {
       const done = ((records()[P.id] || {}).missions || {})[ms.id];
       return '<button type="button" class="choice" data-mission="' + i + '">' + icon('flag') +
-        '<span class="txt"><strong>미션 ' + (i + 1) + ' · ' + esc(ms.title) + (done ? ' <em class="ok-chip">성공했어요</em>' : '') + '</strong><span>' + esc(ms.text) + '</span></span></button>';
+        '<span class="txt"><strong>과제 ' + (i + 1) + ' · ' + esc(ms.title) + (done ? ' <em class="ok-chip">성공했어요</em>' : '') + '</strong><span>' + esc(ms.text) + '</span></span></button>';
     }).join('');
     function showModes(which) {
       document.getElementById('stage-mode').hidden = which !== 'mode';
@@ -910,10 +938,11 @@
       start(P.id, 'solo', i);
     });
     document.getElementById('mission-back').addEventListener('click', function () { showModes('mode'); });
-    function openOverlay() { return !els.done.hidden ? els.done : !els.start.hidden ? els.start : null; }
+    function openOverlay() { return !els.quit.hidden ? els.quit : !els.done.hidden ? els.done : !els.start.hidden ? els.start : null; }
     document.addEventListener('keydown', function (e) {
       const ov = openOverlay();
       if (e.key === 'Escape') {
+        if (ov === els.quit) { e.preventDefault(); closeQuit(); return; }
         if (ov === els.done) { e.preventDefault(); els.done.hidden = true; document.getElementById('restart').focus(); return; }
         if (ov === els.start) {
           e.preventDefault();
@@ -989,7 +1018,7 @@
 
   // 숫자판으로 정해진 숫자를 차례로 누르는 단계 (연습용 번호)
   // 진짜 기계처럼 틀린 숫자도 들어가고, '지우기'로 지워야 한다.
-  // answerOf 는 문자열 또는 state => 문자열 (미션마다 번호가 다를 때)
+  // answerOf 는 문자열 또는 state => 문자열 (과제마다 번호가 다를 때)
   function keyStep(field, answerOf, say, print, ask) {
     function ans(s) { return typeof answerOf === 'function' ? answerOf(s) : answerOf; }
     function okSoFar(s) { return ans(s).indexOf(s[field]) === 0; }
@@ -1015,7 +1044,7 @@
     };
   }
 
-  // 인쇄용: 기본 미션(첫 번째)을 따라 하기로 끝까지 갔을 때 지나는 단계들
+  // 인쇄용: 기본 오늘의 과제(첫 번째)을 알려 주며 하기로 끝까지 갔을 때 지나는 단계들
   function path(p) {
     const st = p.init();
     st.m = clone(missionsOf(p)[0]);
@@ -1077,14 +1106,15 @@
     after.insertAdjacentElement('afterend', box);
   }
   // 아래 꼬리말: 기관 도입 안내 · 교육과정안 · 이용 안내 · 문의 · 운영자
-  function footer(root) {
+  function footer(root, opts) {
     if (!root) return;
+    const noNav = opts && opts.nav === false; // 첫 화면은 안내 링크를 '강사님·보호자용' 칸에 모아 둠
     const contact = [];
     if (site.email) contact.push('<a href="mailto:' + esc(site.email) + '">' + esc(site.email) + '</a>');
     if (site.phone) contact.push('<a href="tel:' + esc(site.phone.replace(/[^0-9+]/g, '')) + '">' + esc(site.phone) + '</a>');
     if (site.kakao) contact.push('<a href="' + esc(site.kakao) + '" target="_blank" rel="noopener">카카오톡 문의</a>');
-    root.innerHTML = '<nav class="foot-links" aria-label="안내">' +
-      '<a href="intro.html">기관·강사 도입 안내</a><a href="curriculum.html">4차시 교육과정안</a><a href="teacher.html">강사용 화면</a><a href="terms.html">이용 안내·개인정보</a></nav>' +
+    root.innerHTML = (noNav ? '' : '<nav class="foot-links" aria-label="안내">' +
+      '<a href="intro.html">기관·강사 도입 안내</a><a href="curriculum.html">4차시 교육과정안</a><a href="teacher.html">강사용 화면</a><a href="terms.html">이용 안내·개인정보</a></nav>') +
       (contact.length ? '<p>문의 ' + contact.join(' · ') + '</p>' : '') +
       '<p>' + esc(site.name || '디지털 연습장') + (site.owner ? ' · ' + esc(site.owner) : '') + (site.bizNumber ? ' · 사업자등록번호 ' + esc(site.bizNumber) : '') +
       ' · 화면 속 가게·기관 이름은 모두 가상이에요.</p>' +

@@ -1,11 +1,11 @@
 /* 자동 점검: 연습 페이지(practice.html)에서 실행한다.
  *   const s = document.createElement('script'); s.src = 'tools/autocheck.js'; document.body.appendChild(s);
  *   → 끝나면 window.DP_CHECK 에 결과가 들어간다.
- * 1) 따라 하기: 반짝이는 버튼을 실제로 눌러 끝까지. 단계마다 버튼 크기(56px, 일부러 작은 버튼 빼고)·글씨 대비·글씨 크기를 잰다.
- * 2) 혼자 해보기: 미션마다 끝까지 → '미션 성공'이 나와야 함. 반짝임이 보이면 안 됨.
- * 3) 혼자 해보기: 일부러 미션과 다르게 하나 고르기 → 끝까지 가고 '미션과 다른 곳'이 나와야 함.
- * 4) 따라 하기: 단계마다 틀린 버튼 먼저 → 넘어가면 안 됨 / 고를 수 있는 다른 것은 '되돌리기'로 원래대로.
- * 5) 남은 시간 경고(따라 하기는 기다려 줌, 혼자 해보기는 0초에 처음으로), 0.4초 안 같은 버튼 두 번 무시.
+ * 1) 알려 주며 하기: 반짝이는 버튼을 실제로 눌러 끝까지. 단계마다 버튼 크기(56px, 일부러 작은 버튼 빼고)·글씨 대비·글씨 크기를 잰다.
+ * 2) 혼자서 해 보기: 과제마다 끝까지 → '과제 성공'이 나와야 함. 반짝임이 보이면 안 됨.
+ * 3) 혼자서 해 보기: 일부러 오늘의 과제와 다르게 하나 고르기 → 끝까지 가고 '오늘의 과제와 다른 곳'이 나와야 함.
+ * 4) 알려 주며 하기: 단계마다 틀린 버튼 먼저 → 넘어가면 안 됨 / 고를 수 있는 다른 것은 '되돌리기'로 원래대로.
+ * 5) 남은 시간 경고(알려 주며 하기는 기다려 줌, 혼자서 해 보기는 0초에 처음으로), 0.4초 안 같은 버튼 두 번 무시.
  */
 (function () {
   function lum(c) {
@@ -62,7 +62,7 @@
   D.noRecord = true;
   D.noDebounce = true;
 
-  // 1) 따라 하기
+  // 1) 알려 주며 하기
   DP.practices.forEach(function (p) {
     DP.start(p.id, 'guided');
     let guard = 0;
@@ -72,27 +72,27 @@
       if (!document.querySelector('.hint-ring.on')) report.issues.push(where + ' 반짝임 없음');
       if (!clickTarget()) { report.fail.push(where + ': 반짝일 버튼 "' + D.target() + '" 이 화면에 없음'); break; }
     }
-    if (D.finished) report.ok.push(p.id + ' 따라 하기');
-    else report.fail.push(p.id + ' 따라 하기: 끝나지 않음');
+    if (D.finished) report.ok.push(p.id + ' 알려 주며 하기');
+    else report.fail.push(p.id + ' 알려 주며 하기: 끝나지 않음');
   });
 
-  // 2) 혼자 해보기: 미션마다 그대로 하면 성공
+  // 2) 혼자서 해 보기: 과제마다 그대로 하면 성공
   DP.practices.forEach(function (p) {
     DP.missionsOf(p).forEach(function (m, mi) {
       DP.start(p.id, 'solo', mi);
       let guard = 0;
       while (!D.finished && guard++ < 150) {
-        if (document.querySelector('.hint-ring.on')) { report.issues.push(p.id + ' ' + m.id + ' 혼자 해보기에 반짝임이 보임'); break; }
+        if (document.querySelector('.hint-ring.on')) { report.issues.push(p.id + ' ' + m.id + ' 혼자서 해 보기에 반짝임이 보임'); break; }
         if (!clickTarget()) { report.fail.push(p.id + ' ' + m.id + ' 혼자: 버튼 "' + D.target() + '" 없음'); break; }
       }
       inspect(screen, p.id + ' ' + m.id + ' 끝', report.issues);
       if (!D.finished) report.fail.push(p.id + ' ' + m.id + ' 혼자: 끝나지 않음');
-      else if (!D.result.success) report.fail.push(p.id + ' ' + m.id + ' 혼자: 미션대로 했는데 다르다고 나옴 ' + JSON.stringify(D.result.diffs));
-      else report.ok.push(p.id + ' ' + m.id + ' 미션 성공');
+      else if (!D.result.success) report.fail.push(p.id + ' ' + m.id + ' 혼자: 과제대로 했는데 다르다고 나옴 ' + JSON.stringify(D.result.diffs));
+      else report.ok.push(p.id + ' ' + m.id + ' 과제 성공');
     });
   });
 
-  // 3) 혼자 해보기: 고르는 단계 하나를 일부러 다르게
+  // 3) 혼자서 해 보기: 고르는 단계 하나를 일부러 다르게
   DP.practices.forEach(function (p) {
     DP.missionsOf(p).forEach(function (m, mi) {
       DP.start(p.id, 'solo', mi);
@@ -110,7 +110,7 @@
       }
       if (!changed) report.issues.push(p.id + ' ' + m.id + ' 다르게 고를 곳이 없음');
       else if (!D.finished) report.fail.push(p.id + ' ' + m.id + ' 다르게 고른 뒤 끝나지 않음');
-      else if (D.result.success) report.fail.push(p.id + ' ' + m.id + ' "' + changed + '" 를 골랐는데 미션과 같다고 나옴');
+      else if (D.result.success) report.fail.push(p.id + ' ' + m.id + ' "' + changed + '" 를 골랐는데 오늘의 과제와 같다고 나옴');
       else {
         if (!document.querySelector('#done-diffs li')) report.fail.push(p.id + ' ' + m.id + ' 다른 곳 목록이 안 보임');
         report.ok.push(p.id + ' ' + m.id + ' 다른 곳 ' + D.result.diffs.length + '개 찾음');
@@ -118,7 +118,7 @@
     });
   });
 
-  // 4) 따라 하기: 틀린 버튼 / 고를 수 있는 다른 것 + 되돌리기
+  // 4) 알려 주며 하기: 틀린 버튼 / 고를 수 있는 다른 것 + 되돌리기
   const undoBtn = document.getElementById('undo');
   DP.practices.forEach(function (p) {
     DP.start(p.id, 'guided');
@@ -161,19 +161,19 @@
     DP.start(p.id, 'guided');
     clickTarget();
     D.timeLeft = 15;
-    if (!D.warnOn) report.fail.push(p.id + ' 따라 하기: 시간 경고 창이 안 뜸');
+    if (!D.warnOn) report.fail.push(p.id + ' 알려 주며 하기: 시간 경고 창이 안 뜸');
     const ring = document.querySelector('.hint-ring.on');
     const cont = screen.querySelector('[data-sys]');
-    if (!ring || !cont) report.fail.push(p.id + ' 따라 하기: 경고 창 "계속하기"에 반짝임 없음');
+    if (!ring || !cont) report.fail.push(p.id + ' 알려 주며 하기: 경고 창 "계속하기"에 반짝임 없음');
     D.timeLeft = 0;
-    if (D.step === 0 || !D.warnOn) report.fail.push(p.id + ' 따라 하기: 0초에 기다려 주지 않음');
+    if (D.step === 0 || !D.warnOn) report.fail.push(p.id + ' 알려 주며 하기: 0초에 기다려 주지 않음');
     inspect(screen, p.id + ' 시간 경고', report.issues);
     cont.click();
     if (D.warnOn || D.timeLeft !== p.timer) report.fail.push(p.id + ' 계속하기 뒤 시간이 다시 차지 않음');
     DP.start(p.id, 'solo', 0);
     clickTarget(); clickTarget();
     D.timeLeft = 0;
-    if (D.step !== 0 || D.finished) report.fail.push(p.id + ' 혼자 해보기: 0초에 처음으로 안 감');
+    if (D.step !== 0 || D.finished) report.fail.push(p.id + ' 혼자서 해 보기: 0초에 처음으로 안 감');
   });
   report.ok.push('남은 시간 ' + DP.practices.filter(function (p) { return p.timer; }).length + '개 연습');
 

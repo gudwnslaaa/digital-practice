@@ -150,7 +150,7 @@
     steps: [
       { say: '역에 있는 기차표 발매기예요. ‘승차권 사기’를 눌러요.', target: 'start',
         apply: function (a, s) { s.screen = 'to'; }, print: ['‘승차권 사기’와 ‘표 바꾸기·돌려주기’.', '‘승차권 사기’를 누른다.'] },
-      { say: '출발은 서울이에요. 가는 곳 ‘부산’을 눌러요.', ask: '출발은 서울이에요. 가는 곳을 미션대로 골라요.',
+      { say: '출발은 서울이에요. 가는 곳 ‘부산’을 눌러요.', ask: '출발은 서울이에요. 가는 곳을 과제대로 골라요.',
         target: toPick.target, choose: toPick.choose, set: toPick.set,
         apply: function (a, s) { s.screen = 'date'; },
         print: ['출발: 서울, 도착역 목록(대전·동대구·부산·광주송정).', '‘부산’을 누른다.'] },
@@ -165,7 +165,7 @@
           if (t === 'search') return '경로 1명만 남았어요. ‘열차 찾기’를 눌러요.';
           return '타는 사람 수를 맞춰요.';
         },
-        ask: '타는 사람 수를 미션대로 맞추고 ‘열차 찾기’를 눌러요. 처음에는 어른 1명으로 되어 있어요.',
+        ask: '타는 사람 수를 과제대로 맞추고 ‘열차 찾기’를 눌러요. 처음에는 어른 1명으로 되어 있어요.',
         target: peopleTarget,
         choose: function (a) { return /^(adult|senior):[+-]$/.test(a) || a === 'search'; },
         apply: function (a, s) {
@@ -180,11 +180,11 @@
           if (t === 'adult:-') return ['어른 1명 + 경로 1명이 된 상태.', '어른 줄의 ‘−’를 눌러 어른을 0명으로 만든다.'];
           return ['경로 1명, 아래쪽 ‘열차 찾기’.', '‘열차 찾기’를 누른다.'];
         } },
-      { say: '8시 30분 기차는 ‘매진’, 곧 자리가 다 팔렸어요. ‘10:00 출발’ 기차를 눌러요.', ask: '기차 시간을 미션대로 골라요. ‘매진’은 자리가 다 팔린 기차예요.',
+      { say: '8시 30분 기차는 ‘매진’, 곧 자리가 다 팔렸어요. ‘10:00 출발’ 기차를 눌러요.', ask: '기차 시간을 과제대로 골라요. ‘매진’은 자리가 다 팔린 기차예요.',
         target: trainPick.target, choose: trainPick.choose, set: trainPick.set,
         apply: function (a, s) { s.screen = 'seat'; }, print: ['기차 시간 목록. 흐린 줄은 ‘매진’(자리 없음).', '‘10:00 출발’을 누른다.'] },
       { say: function (s) { return seatTarget(s) === 'seat-ok' ? '고른 자리가 파랗게 바뀌었어요. ‘선택 완료’를 눌러요.' : '자리를 골라요. 창가 자리 ‘5A’를 눌러요.'; },
-        ask: '미션대로 자리를 골라 ‘선택 완료’를 눌러요. A·D는 창가, B·C는 통로 쪽이에요.',
+        ask: '과제대로 자리를 골라 ‘선택 완료’를 눌러요. A·D는 창가, B·C는 통로 쪽이에요.',
         target: seatTarget,
         choose: function (a, s) { return /^seat:/.test(a) || (a === 'seat-ok' && !!s.seat); },
         apply: function (a, s) { if (a === 'seat-ok') s.screen = 'confirm'; else s.seat = a.slice(5); },

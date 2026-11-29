@@ -21,7 +21,7 @@
   const dessert = DP.pick('dessert', { 'up:add': true, 'up:no': false });
   const receipt = DP.pick('receipt', { 'rc:yes': true, 'rc:no': false });
 
-  // 세트 구성 화면에서 다음에 누를 곳 (미션과 다른 것부터 차례로)
+  // 세트 구성 화면에서 다음에 누를 곳 (오늘의 과제와 다른 것부터 차례로)
   function setTarget(s) {
     const m = s.m;
     if (m.side && s.side !== m.side) return s.change === 'side' ? 'side:' + m.side : 'change:side';
@@ -183,24 +183,24 @@
     steps: [
       { say: '햄버거 가게 키오스크예요. 화면 가운데 버튼을 눌러 주문을 시작해요.', target: 'start',
         apply: function (a, s) { s.screen = 'where'; }, print: ['가게 이름과 ‘화면을 눌러 주문을 시작하세요’.', '가운데 큰 버튼을 누른다.'] },
-      { say: '오늘은 집에 가져가서 먹을 거예요. ‘포장해 가요’를 눌러요.', ask: '어디에서 먹을지 미션을 보고 골라요.',
+      { say: '오늘은 집에 가져가서 먹을 거예요. ‘포장해 가요’를 눌러요.', ask: '어디에서 먹을지 오늘의 과제를 보고 골라요.',
         target: where.target, choose: where.choose, set: where.set,
         apply: function (a, s) { s.screen = 'menu'; },
         print: ['‘매장에서 먹어요’와 ‘포장해 가요’.', '‘포장해 가요’를 누른다.'] },
-      { say: '버거 메뉴가 나왔어요. ‘불고기버거’를 눌러요.', ask: '미션의 버거를 찾아 눌러요.',
+      { say: '버거 메뉴가 나왔어요. ‘불고기버거’를 눌러요.', ask: '과제에 나온 버거를 찾아 눌러요.',
         target: function (s) { return s.tab === 'burger' ? 'item:' + s.m.burger : 'tab:burger'; },
         accept: function (a, s) { return a === 'item:' + s.m.burger || a === 'tab:burger'; },
         choose: function (a, s) { return s.tab === 'burger' && /^item:/.test(a); },
         apply: function (a, s) { if (a === 'tab:burger') s.tab = 'burger'; else { s.burger = a.slice(5); s.screen = 'setq'; } },
         done: function (s) { return s.screen === 'setq'; },
         print: ['위쪽에 ‘버거·곁들임·음료’ 묶음, 아래에 버거 사진 칸.', '‘불고기버거’를 누른다.'] },
-      { say: '버거만 살지, 세트로 살지 물어봐요. ‘세트로’를 눌러요.', ask: '단품(버거만)인지 세트인지 미션을 보고 골라요.',
+      { say: '버거만 살지, 세트로 살지 물어봐요. ‘세트로’를 눌러요.', ask: '단품(버거만)인지 세트인지 오늘의 과제를 보고 골라요.',
         target: setPick.target, choose: setPick.choose, set: setPick.set,
         apply: function (a, s) { s.screen = a === 'set' ? 'set' : 'upsell'; },
         print: ['‘버거만(단품)’과 ‘세트로’ 두 버튼.', '‘세트로’를 누른다. 세트는 곁들임과 음료가 함께 나온다.'] },
       { skip: function (s) { return !s.set; },
         say: function (s) { return SET_SAY[setTarget(s)] || '세트 구성을 바꾸고 ‘담기’를 눌러요.'; },
-        ask: '세트 안의 곁들임·음료를 미션대로 맞추고 ‘담기’를 눌러요. 그대로면 바로 ‘담기’.',
+        ask: '세트 안의 곁들임·음료를 과제대로 맞추고 ‘담기’를 눌러요. 그대로면 바로 ‘담기’.',
         target: setTarget,
         choose: function (a) { return /^(change|side|drink|dsize):/.test(a) || a === 'add'; },
         apply: function (a, s) {
@@ -214,13 +214,13 @@
         done: function (s) { return s.screen === 'upsell'; },
         print: function (s) { return SET_PRINT[setTarget(s)] || SET_PRINT.add; } },
       { say: '‘아이스크림도 드실래요?’ 하고 물어요. 필요 없으니 아래 작은 글씨 ‘추가 안 함’을 눌러요.',
-        ask: '디저트를 권하는 창이에요. 미션을 보고 골라요. 작은 글씨 버튼도 잘 보세요.',
+        ask: '디저트를 권하는 창이에요. 오늘의 과제를 보고 골라요. 작은 글씨 버튼도 잘 보세요.',
         target: dessert.target, choose: dessert.choose, set: dessert.set,
         apply: function (a, s) { s.screen = 'cart'; },
         print: ['아이스크림 권유 창. 큰 ‘추가하기’, 그 아래 작은 글씨 ‘추가 안 함’.', '필요 없으면 작은 글씨 ‘추가 안 함’을 누른다.'] },
       DP.countStep({ key: 'qty', next: 'order', base: 1,
         say: '주문 내용을 확인해요. 1개가 맞으면 ‘결제하기’를 눌러요. 개수 버튼은 작으니 잘 보고 눌러요.',
-        ask: '주문 내용과 개수가 미션과 같은지 보고 ‘결제하기’를 눌러요. 개수 버튼은 작아요.',
+        ask: '주문 내용과 개수가 오늘의 과제와 같은지 보고 ‘결제하기’를 눌러요. 개수 버튼은 작아요.',
         onNext: function (s) { s.screen = 'point'; },
         print: ['담은 메뉴와 합계. 개수 옆 작은 ‘− 1 +’.', '내용을 확인하고 ‘결제하기’를 누른다.'] }),
       { say: '포인트를 적립할지 물어요. 오늘은 ‘적립 안 함’을 눌러요.', ask: '포인트 적립을 물어요. 연습에서는 적립하지 않아요.', target: 'point:no',
@@ -231,7 +231,7 @@
         apply: function (a, s) { s.screen = 'card'; }, print: ['결제 방법: 카드 / 상품권.', '‘신용·체크카드’를 누른다.'] },
       { say: '카드를 꽂을 차례예요. 연습에서는 ‘카드 꽂기’를 눌러요.', target: 'insert-card',
         apply: function (a, s) { s.screen = 'receipt'; }, print: ['카드를 꽂으라는 안내.', '카드를 꽂는다 (연습: ‘카드 꽂기’).'] },
-      { say: '영수증을 받을게요. ‘출력’을 눌러요.', ask: '영수증을 받을지 미션을 보고 골라요.',
+      { say: '영수증을 받을게요. ‘출력’을 눌러요.', ask: '영수증을 받을지 오늘의 과제를 보고 골라요.',
         target: receipt.target, choose: receipt.choose, set: receipt.set,
         apply: function (a, s) { s.screen = 'done'; },
         print: ['‘영수증을 출력할까요?’ 출력 / 출력 안 함.', '‘출력’을 누른다.'] },
