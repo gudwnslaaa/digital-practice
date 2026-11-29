@@ -3,3 +3,8 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Cache-Control: public, max-age=300
+
+# Cloudflare 주소는 복사본이에요. 대표 주소(github.io)만 검색에 나오도록 여기서는 색인하지 않게 해요.
+# 나중에 대표 주소를 Cloudflare나 내 도메인으로 바꾸면 이 두 줄을 지우세요.
+https://digital-practice.pages.dev/*
+  X-Robots-Tag: noindex
