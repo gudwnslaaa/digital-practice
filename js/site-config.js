@@ -9,7 +9,7 @@ window.DP_SITE = {
   // 운영자·문의처 (사업자등록 후 채우세요. 빈칸이면 숨겨져요)
   owner: '',            // 예: '○○디자인 (대표 홍길동)'
   bizNumber: '',        // 예: '000-00-00000'
-  email: '',            // 예: 'hello@example.com'
+  email: 'gudwnslaaa@naver.com', // 문의 이메일
   phone: '',            // 예: '010-0000-0000'
   kakao: '',            // 카카오톡 채널·오픈채팅 주소, 예: 'https://open.kakao.com/o/xxxx'
   formUrl: '',          // 구글 설문 등 도입 문의 양식 주소
