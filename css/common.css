@@ -465,3 +465,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .foot-links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-bottom: 8px; }
 .site-foot a { color: var(--ink); font-weight: 600; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
 .btn-sub.next { border-color: var(--ok); color: var(--ok); }
+
+/* ---------- 키보드 초점: 어떤 바탕에서도 보이게 파란 테두리 + 흰 띠 ---------- */
+:focus-visible {
+  outline: 3px solid var(--focus, #0b57d0) !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 7px #fff !important;
+}

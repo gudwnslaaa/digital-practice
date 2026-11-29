@@ -70,11 +70,11 @@
     <tr><th>정리</th><td class="t">10분</td><td>기계마다 달랐던 점 이야기 나누기(매장/포장 묻는 때, 결제 버튼 위치, 권유 창 닫는 법).</td></tr>
   </table>
 
-  <h2>3차시 · 생활 기기 (병원·기차·은행·민원)</h2>
+  <h2>3차시 · 생활 기기 (병원·마트·기차·은행·민원)</h2>
   <table>
     <tr><th>목표</th><td colspan="2">숫자판 입력, 날짜·인원·좌석 고르기, 경로 할인을 경험한다.</td></tr>
     <tr><th>도입</th><td class="t">5분</td><td>“요즘 가장 써 보고 싶은 기계는?” 묻고 두 가지 고르기.</td></tr>
-    <tr><th>전개</th><td class="t">35분</td><td><ul><li>병원 접수(연습용 번호 입력·지우기), 은행 ATM(잔액 보기·찾기) 중 하나</li><li>기차표 예매(내일·경로 1명·창가 자리) 또는 무인 민원 발급기(등본)</li><li>혼자 해보기 미션 1개씩</li></ul></td></tr>
+    <tr><th>전개</th><td class="t">35분</td><td><ul><li>병원 접수(연습용 번호 입력·지우기) → 진료 뒤 병원 무인 수납기(접수번호·진료비 확인·처방전 출력)</li><li>마트 셀프 계산대(바코드 찍기·채소 번호 찾기·봉투·쿠폰 건너뛰기) 또는 은행 ATM(잔액 보기·찾기)</li><li>기차표 예매(내일·경로 1명·창가 자리) 또는 무인 민원 발급기(등본)</li><li>혼자 해보기 미션 1개씩</li></ul></td></tr>
     <tr><th>정리</th><td class="t">10분</td><td>신분증 챙기기(경로 할인), 비밀번호는 남에게 보이지 않게 — 실제 이용 때 주의할 점 정리.</td></tr>
   </table>
 
@@ -124,7 +124,7 @@
   bind('org', 'org-out'); bind('teacher', 'teacher-out');
   try {
     const code = JSON.parse(localStorage.getItem('dp:org') || 'null');
-    const s = document.createElement('script'); s.src = 'js/site-config.js?v=20261202';
+    const s = document.createElement('script'); s.src = 'js/site-config.js?v=20261203';
     s.onload = function () { const o = code && window.DP_SITE && DP_SITE.orgs && DP_SITE.orgs[code]; if (o) { document.getElementById('org').value = o.name; document.getElementById('org-out').textContent = o.name; } };
     document.body.appendChild(s);
   } catch (e) { /* 무시 */ }

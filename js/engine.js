@@ -166,11 +166,56 @@
       .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
       .replace(/\s+/g, ' ').trim();
   }
+  // ---------- 녹음 음성 (있으면 mp3, 없으면 기계 음성) ----------
+  // audio/lines.csv 에 '파일이름,"문장"' 이 있고 audio/파일이름.mp3 가 있으면 그 파일을 튼다.
+  // 파일이 없거나 재생이 안 되면 그 자리에서 기계 음성으로 읽는다(한 번 없던 파일은 다시 찾지 않음).
+  let lineMap = null, player = null, speakHook = null;
+  const missingAudio = {};
+  function parseCsv(t) {
+    const map = {};
+    t.split(/\r?\n/).slice(1).forEach(function (line) {
+      const m = line.match(/^([^,]+),"((?:[^"]|"")*)"$/);
+      if (m) map[m[2].replace(/""/g, '"')] = m[1];
+    });
+    return map;
+  }
+  if (/^https?:$/.test(location.protocol) && window.fetch) {
+    fetch('audio/lines.csv').then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (t) { lineMap = t ? parseCsv(t) : {}; }).catch(function () { lineMap = {}; });
+  }
+  function audioFile(text) { return lineMap ? lineMap[plain(text)] || null : null; }
+  function stopAudio() { if (player) { try { player.pause(); } catch (e) { /* 무시 */ } player = null; } }
   function speak(text, force, onstart) {
-    if ((!settings.voice && !force) || !env.tts) return false;
+    const line = plain(text);
+    if (speakHook) speakHook(line);
+    if (!settings.voice && !force) return false;
+    const file = lineMap && lineMap[line];
+    if (file && !missingAudio[file] && window.Audio) {
+      stopAudio(); stopTts();
+      const a = new Audio('audio/' + encodeURIComponent(file) + '.mp3');
+      player = a;
+      a.playbackRate = settings.slow ? 0.85 : 1;
+      let failed = false;
+      const fallback = function () {
+        if (failed || player !== a) return;
+        failed = true; missingAudio[file] = true; player = null;
+        ttsSpeak(line, onstart);
+      };
+      a.addEventListener('error', fallback);
+      a.addEventListener('playing', function () { if (onstart) onstart(); });
+      const p = a.play();
+      if (p && p.catch) p.catch(fallback);
+      return true;
+    }
+    stopAudio();
+    return ttsSpeak(line, onstart);
+  }
+  function stopTts() { try { window.speechSynthesis.cancel(); } catch (e) { /* 무시 */ } }
+  function ttsSpeak(line, onstart) {
+    if (!env.tts) return false;
     try {
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(plain(text));
+      const u = new SpeechSynthesisUtterance(line);
       u.lang = 'ko-KR';
       u.rate = settings.slow ? 0.72 : 0.9;
       if (koVoice) u.voice = koVoice;
@@ -179,7 +224,7 @@
       return true;
     } catch (e) { return false; /* 소리가 안 되는 기기 */ }
   }
-  function stopSpeak() { try { window.speechSynthesis.cancel(); } catch (e) { /* 무시 */ } }
+  function stopSpeak() { stopAudio(); stopTts(); }
 
   // 소리가 안 나올 때 보여 줄 안내 (카카오톡 안 브라우저 등)
   function soundAdvice() {
@@ -362,7 +407,8 @@
   let showHintOnce = false;
   let doneTimer = 0;
   let demoHist = [], demoSnap = null; // 강사 시연용 '이전 단계'
-  let undoSnap = null;   // 따라 하기에서 다른 것을 골라 화면이 바뀌었을 때, 돌아갈 상태
+  let undoSnap = null;
+  let lastAct = null;    // 마지막에 누른 화면 버튼 (키보드 초점 되찾기용)   // 따라 하기에서 다른 것을 골라 화면이 바뀌었을 때, 돌아갈 상태
   let noRecord = false;  // 자동 점검 때는 기록하지 않음
   let els = {};
 
@@ -452,6 +498,26 @@
     }
     positionHint(true);
     if (speakIt) speak(say);
+    focusNext(lastAct);
+  }
+
+  // ---------- 키보드만으로 쓰기 ----------
+  // Tab·Enter 로 쓰는 사람: 화면이 다시 그려질 때마다 초점이 맨 위로 튀지 않게 다음 누를 곳으로 옮긴다.
+  let keyboard = false;
+  document.addEventListener('keydown', function (e) { if (/^(Tab|Enter| |Arrow)/.test(e.key)) keyboard = true; }, true);
+  document.addEventListener('pointerdown', function () { keyboard = false; }, true);
+  function focusNext(prevAct) {
+    if (!keyboard || !els.screen || finished || !els.start.hidden || !els.done.hidden) return;
+    let el = null;
+    if (warnOn) el = els.warn.querySelector('[data-sys]');
+    else if (undoSnap) el = els.undo;
+    else {
+      const t = currentTarget();
+      if (hintVisible() && t) el = els.screen.querySelector('[data-act="' + cssEsc(t) + '"]');
+      if (!el && prevAct) el = els.screen.querySelector('[data-act="' + cssEsc(prevAct) + '"]:not([disabled])');
+      if (!el) el = els.screen.querySelector('[data-act]:not([disabled])');
+    }
+    if (el && document.activeElement !== el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
   }
 
   function hintVisible() { return mode === 'guided' || showHintOnce; }
@@ -514,6 +580,7 @@
       return;
     }
     resetTimer(); // 화면을 누르면 시간이 다시 처음부터 (진짜 기계처럼)
+    lastAct = el.dataset.act;
     act(el.dataset.act, el.dataset.free === '1', el);
   }
 
@@ -694,11 +761,14 @@
       }).length;
       els.doneStamp.textContent = noRecord ? '' : '도장판에 도장 ' + got + '개를 모았어요';
     }
+    // 완료 문구: 미션과 다른 곳이 없으면 늘 같은 문장이라 녹음 파일로 바꿀 수 있다
+    const doneText = (success ? '축하해요! ' : '') + els.doneTitle.textContent + ' ' + els.doneMsg.textContent +
+      (diffs.length ? ' ' + diffs.map(function (d) { return d.label + '은 미션에서 ' + d.want + '인데, ' + d.got + '을 골랐어요.'; }).join(' ') : '');
+    if (speakHook && success) speakHook(plain(doneText));
     doneTimer = setTimeout(function () {
       els.done.hidden = false;
       els.doneAgain.focus();
-      speak((success ? '축하해요! ' : '') + els.doneTitle.textContent + ' ' + els.doneMsg.textContent +
-        (diffs.length ? ' ' + diffs.map(function (d) { return d.label + '은 미션에서 ' + d.want + '인데, ' + d.got + '을 골랐어요.'; }).join(' ') : ''));
+      speak(doneText);
     }, 700);
   }
   let lastResult = null;
@@ -746,6 +816,8 @@
       els.sub.className = 'say-sub soft';
       els.sub.innerHTML = msg;
       speak(msg);
+      const cont = els.warn.querySelector('[data-sys]');
+      if (cont && els.start.hidden && els.done.hidden) { try { cont.focus({ preventScroll: true }); } catch (e) { cont.focus(); } }
     }
     positionHint();
   }
@@ -838,6 +910,29 @@
       start(P.id, 'solo', i);
     });
     document.getElementById('mission-back').addEventListener('click', function () { showModes('mode'); });
+    function openOverlay() { return !els.done.hidden ? els.done : !els.start.hidden ? els.start : null; }
+    document.addEventListener('keydown', function (e) {
+      const ov = openOverlay();
+      if (e.key === 'Escape') {
+        if (ov === els.done) { e.preventDefault(); els.done.hidden = true; document.getElementById('restart').focus(); return; }
+        if (ov === els.start) {
+          e.preventDefault();
+          if (!document.getElementById('stage-mission').hidden) showModes('mode');
+          else { setMode('guided'); start(P.id, 'guided'); keyboard = true; focusNext(); }
+          return;
+        }
+        if (warnOn) { e.preventDefault(); resetTimer(); showStep(false); return; }
+        if (undoSnap) { e.preventDefault(); undo(); return; }
+      }
+      if (e.key === 'Tab' && ov) {
+        const list = Array.prototype.filter.call(ov.querySelectorAll('button, a[href]'), function (b) { return !b.disabled && b.offsetParent !== null; });
+        if (!list.length) return;
+        const first = list[0], last = list[list.length - 1];
+        if (!ov.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
 
     els.screen.addEventListener('click', onScreenClick);
     document.getElementById('restart').addEventListener('click', function () { start(P.id, mode, missionIndex); });
@@ -894,24 +989,27 @@
 
   // 숫자판으로 정해진 숫자를 차례로 누르는 단계 (연습용 번호)
   // 진짜 기계처럼 틀린 숫자도 들어가고, '지우기'로 지워야 한다.
-  function keyStep(field, answer, say, print) {
-    function okSoFar(s) { return answer.indexOf(s[field]) === 0; }
+  // answerOf 는 문자열 또는 state => 문자열 (미션마다 번호가 다를 때)
+  function keyStep(field, answerOf, say, print, ask) {
+    function ans(s) { return typeof answerOf === 'function' ? answerOf(s) : answerOf; }
+    function okSoFar(s) { return ans(s).indexOf(s[field]) === 0; }
     return {
       say: say,
-      target: function (s) { return okSoFar(s) ? 'key:' + answer[s[field].length] : 'key:del'; },
+      ask: ask,
+      target: function (s) { return okSoFar(s) ? 'key:' + ans(s)[s[field].length] : 'key:del'; },
       accept: function (a, s) {
         if (a === 'key:del') return s[field].length > 0;
-        return /^key:\d$/.test(a) && s[field].length < answer.length;
+        return /^key:\d$/.test(a) && s[field].length < ans(s).length;
       },
       apply: function (a, s) { if (a === 'key:del') s[field] = s[field].slice(0, -1); else s[field] += a.slice(4); },
-      done: function (s) { return s[field] === answer; },
+      done: function (s) { return s[field] === ans(s); },
       note: function (s) {
         if (okSoFar(s)) return null;
         return { wrong: true, msg: '숫자가 다르게 들어갔어요. 괜찮아요! ‘지우기’를 눌러 지우고 다시 눌러요.' };
       },
       wrong: function (a, s) {
         if (!okSoFar(s)) return '먼저 ‘지우기’를 눌러 틀린 숫자를 지워요.';
-        return '노란 칸의 연습용 번호를 보고 ‘' + answer[s[field].length] + '’를 눌러요.';
+        return '노란 칸의 연습용 번호를 보고 ‘' + ans(s)[s[field].length] + '’를 눌러요.';
       },
       print: print,
     };
@@ -938,7 +1036,7 @@
   }
 
   // ---------- 다음에 할 연습 추천 (쉬운 것부터) ----------
-  const ORDER = ['cafe', 'fastfood', 'cinema', 'hospital', 'atm', 'civil', 'train', 'delivery', 'smishing'];
+  const ORDER = ['cafe', 'fastfood', 'cinema', 'mart', 'hospital', 'hospay', 'atm', 'civil', 'train', 'delivery', 'smishing'];
   function doneAny(id) {
     const all = records();
     return [id].concat(practices.filter(function (v) { return v.variantOf === id; }).map(function (v) { return v.id; }))
@@ -1027,11 +1125,16 @@
     bindSettingButtons: bindSettingButtons,
     applySettings: applySettings,
     speak: speak,
+    plain: plain,
+    audioFile: audioFile,
     mountPractice: mountPractice,
     start: start,
     ui: ui,
     // 자동 점검용
     debug: {
+      set keyboard(v) { keyboard = !!v; },
+      get keyboard() { return keyboard; },
+      set speakHook(fn) { speakHook = fn; },
       get state() { return state; },
       get step() { return stepIndex; },
       get finished() { return finished; },

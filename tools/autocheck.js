@@ -177,6 +177,39 @@
   });
   report.ok.push('남은 시간 ' + DP.practices.filter(function (p) { return p.timer; }).length + '개 연습');
 
+  // 5-1) 키보드만으로: 화면이 바뀔 때마다 초점이 다음 누를 곳에 가 있어야 하고, Enter(=click)로 끝까지 가야 함
+  D.keyboard = true;
+  DP.practices.forEach(function (p) {
+    DP.start(p.id, 'guided');
+    let guard = 0, miss = 0;
+    while (!D.finished && guard++ < 150) {
+      const want = q(D.target());
+      if (!want) { report.fail.push(p.id + ' 키보드: 누를 곳 없음'); break; }
+      if (document.activeElement !== want) miss++;
+      if (want.tabIndex < 0 || want.disabled) report.fail.push(p.id + ' 키보드: "' + D.target() + '" 을 Tab 으로 갈 수 없음');
+      (document.activeElement === want ? document.activeElement : want).click();
+    }
+    if (!D.finished) report.fail.push(p.id + ' 키보드: 끝나지 않음');
+    else if (miss) report.fail.push(p.id + ' 키보드: 초점이 다음 누를 곳에 없던 단계 ' + miss + '개');
+    else report.ok.push(p.id + ' 키보드만으로 끝까지');
+  });
+  D.keyboard = false;
+
+  // 5-2) 읽을 수 있는 이름: 보이는 모든 버튼·링크에 글자나 aria-label
+  ['done', 'start'].forEach(function (id) { document.getElementById(id).hidden = false; });
+  document.querySelectorAll('button, a[href], [role="button"]').forEach(function (b) {
+    if (!b.offsetParent && getComputedStyle(b).position !== 'fixed') return;
+    const name = (b.getAttribute('aria-label') || b.textContent || b.getAttribute('title') || '').trim();
+    if (!name) report.issues.push('이름 없는 버튼/링크 ' + (b.id || b.className || b.tagName));
+  });
+  ['done', 'start'].forEach(function (id) { document.getElementById(id).hidden = true; });
+  // 5-3) 초점 테두리: 3px 이상
+  const probe = document.getElementById('restart');
+  probe.focus();
+  const ow = parseFloat(getComputedStyle(probe).outlineWidth);
+  if (probe.matches(':focus-visible') && !(ow >= 3)) report.issues.push('초점 테두리가 얇음 ' + ow + 'px');
+  probe.blur();
+
   // 6) 손떨림: 같은 버튼 두 번 빨리 → 한 번만
   D.noDebounce = false;
   DP.start('delivery', 'guided');

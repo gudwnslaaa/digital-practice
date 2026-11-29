@@ -17,6 +17,7 @@
   --warn: #8a5a00;        /* 부드러운 주의 글씨 */
   --warn-soft: #fff6df;
   --device: #1e252e;      /* 기계 테두리 */
+  --focus: #0b57d0;       /* 키보드 초점 테두리 (파란색, 흰 띠와 함께) */
 
   /* 글꼴 (인터넷 없이도 되도록 기기에 있는 글꼴만) */
   --font: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
