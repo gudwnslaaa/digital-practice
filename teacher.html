@@ -19,10 +19,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <!-- seo:end -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%2317324d%22/%3E%3Ctext x=%2250%22 y=%2267%22 font-size=%2248%22 text-anchor=%22middle%22 fill=%22%23fff%22 font-weight=%22700%22%3E연%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/design-settings.css?v=20261205">
+<link rel="stylesheet" href="css/design-settings.css?v=20261207">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17324d">
-<link rel="stylesheet" href="css/common.css?v=20261205">
+<link rel="stylesheet" href="css/common.css?v=20261207">
 <style>
   .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; display: grid; gap: 28px; }
   .wrap h2 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 10px; }
@@ -57,6 +57,7 @@
   .steps-list { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; font-size: 1.05rem; }
   .steps-list b { display: block; }
   .steps-list span { color: var(--ink-soft); }
+  .err-box { background: #f6f8fa; border: 1px solid var(--line); border-radius: var(--radius-s); padding: 12px; margin: 0; font-size: 16px; line-height: 1.5; color: var(--ink); white-space: pre-wrap; word-break: break-all; max-height: 22em; overflow: auto; }
 
   table { width: 100%; border-collapse: collapse; font-size: 1rem; }
   th, td { border-bottom: 1px solid var(--line); padding: 10px 8px; text-align: left; vertical-align: middle; }
@@ -149,26 +150,38 @@
     <p><a href="certificate.html">수료증 만들기</a> — 수업 끝에 이름을 적어 인쇄해 드려요. 이름은 어디에도 저장되지 않아요.</p>
     <p><code>index.html?ua=kakao-android</code> 카카오톡 안에서 열었을 때 나오는 안내를 미리 볼 수 있어요.</p>
   </section>
+
+  <section class="panel" aria-labelledby="err-title">
+    <h2 id="err-title">오류 기록 보기·복사</h2>
+    <p>화면이 멈추거나 이상할 때 이 기기에 남은 오류 기록(최근 20개)이에요. 밖으로 보내지 않아요. 문의할 때 ‘복사하기’로 붙여 넣어 주세요. 이름·입력한 글자 같은 개인정보는 적지 않아요.</p>
+    <pre class="err-box" id="err-box" tabindex="0" aria-label="오류 기록"></pre>
+    <div class="row">
+      <button type="button" class="tool" id="err-copy">오류 기록 복사하기</button>
+      <button type="button" class="tool" id="err-clear">오류 기록 지우기</button>
+    </div>
+    <p class="msg" id="err-msg" aria-live="polite"></p>
+  </section>
 </div>
 
 <footer class="site-foot" id="foot"></footer>
-<script src="js/site-config.js?v=20261205"></script>
-<script src="js/engine.js?v=20261205"></script>
-<script src="js/qr.js?v=20261205"></script>
-<script src="js/practices/cafe.js?v=20261205"></script>
-<script src="js/practices/cafe-b.js?v=20261205"></script>
-<script src="js/practices/fastfood.js?v=20261205"></script>
-<script src="js/practices/fastfood-b.js?v=20261205"></script>
-<script src="js/practices/train.js?v=20261205"></script>
-<script src="js/practices/train-b.js?v=20261205"></script>
-<script src="js/practices/hospital.js?v=20261205"></script>
-<script src="js/practices/atm.js?v=20261205"></script>
-<script src="js/practices/delivery.js?v=20261205"></script>
-<script src="js/practices/cinema.js?v=20261205"></script>
-<script src="js/practices/civil.js?v=20261205"></script>
-<script src="js/practices/smishing.js?v=20261205"></script>
-<script src="js/practices/mart.js?v=20261205"></script>
-<script src="js/practices/hospay.js?v=20261205"></script>
+<script src="js/site-config.js?v=20261207"></script>
+<script src="js/engine.js?v=20261207"></script>
+<script src="js/qr.js?v=20261207"></script>
+<script src="js/practices/cafe.js?v=20261207"></script>
+<script src="js/practices/cafe-b.js?v=20261207"></script>
+<script src="js/practices/fastfood.js?v=20261207"></script>
+<script src="js/practices/fastfood-b.js?v=20261207"></script>
+<script src="js/practices/train.js?v=20261207"></script>
+<script src="js/practices/subway.js?v=20261207"></script>
+<script src="js/practices/train-b.js?v=20261207"></script>
+<script src="js/practices/hospital.js?v=20261207"></script>
+<script src="js/practices/atm.js?v=20261207"></script>
+<script src="js/practices/delivery.js?v=20261207"></script>
+<script src="js/practices/cinema.js?v=20261207"></script>
+<script src="js/practices/civil.js?v=20261207"></script>
+<script src="js/practices/smishing.js?v=20261207"></script>
+<script src="js/practices/mart.js?v=20261207"></script>
+<script src="js/practices/hospay.js?v=20261207"></script>
 <script>
 (function () {
   const PUBLIC = DP.site.publicUrl || 'https://gudwnslaaa.github.io/digital-practice/';
@@ -250,6 +263,30 @@
       '<a class="tool" href="' + u + '&mode=guided&demo=1">시연</a>' +
       '<a class="tool" href="print.html?id=' + encodeURIComponent(p.id) + '">' + DP.icon('print') + '인쇄</a></span></td></tr>';
   }).join('');
+
+  // 오류 기록 (이 기기 안에만)
+  function errText() {
+    const list = DP.errors.list();
+    if (!list.length) return '';
+    return list.slice().reverse().map(function (e) { return e.t + ' · ' + e.page + ' · ' + e.msg + (e.at ? ' (' + e.at + ')' : '') + (e.ua ? '\n  ' + e.ua : ''); }).join('\n');
+  }
+  function drawErr() {
+    const t = errText();
+    document.getElementById('err-box').textContent = t || '오류 기록이 없어요. 잘 되고 있어요.';
+    document.getElementById('err-copy').disabled = !t;
+    document.getElementById('err-clear').disabled = !t;
+  }
+  drawErr();
+  document.getElementById('err-copy').addEventListener('click', function () {
+    const t = errText(), msg = document.getElementById('err-msg');
+    function ok() { msg.textContent = '복사했어요. 문의 글에 붙여 넣어 주세요.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { msg.textContent = '복사가 안 됐어요. 위 칸의 글을 길게 눌러 복사해 주세요.'; });
+    else msg.textContent = '복사가 안 됐어요. 위 칸의 글을 길게 눌러 복사해 주세요.';
+  });
+  document.getElementById('err-clear').addEventListener('click', function () {
+    DP.errors.clear(); drawErr();
+    document.getElementById('err-msg').textContent = '오류 기록을 지웠어요.';
+  });
 })();
 </script>
 </body>

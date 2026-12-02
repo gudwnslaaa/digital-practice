@@ -140,6 +140,7 @@
     mart: '<path d="M3 4.5h2.5l2.2 10.5h10.3l2-7.5H6.6"/><circle cx="9.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/>',
     hospay: '<path d="M6 3.5h12v17l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/>',
     quit: '<path d="M6 6l12 12M18 6L6 18"/>',
+    subway: '<rect x="5.5" y="3" width="13" height="14" rx="3.5"/><path d="M5.5 11h13"/><path d="M9 14h.01M15 14h.01"/><path d="M9 3.5v7.5M15 3.5v7.5"/><path d="M8 21l2-4M16 21l-2-4"/>',
   };
   function icon(name, cls) {
     return '<svg class="ico' + (cls ? ' ' + cls : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] || ICONS[String(name).replace(/-b$/, '')] || '') + '</svg>';
@@ -1065,7 +1066,7 @@
   }
 
   // ---------- 다음에 할 연습 추천 (쉬운 것부터) ----------
-  const ORDER = ['cafe', 'fastfood', 'cinema', 'mart', 'hospital', 'hospay', 'atm', 'civil', 'train', 'delivery', 'smishing'];
+  const ORDER = ['cafe', 'fastfood', 'cinema', 'mart', 'hospital', 'hospay', 'atm', 'civil', 'train', 'subway', 'delivery', 'smishing'];
   function doneAny(id) {
     const all = records();
     return [id].concat(practices.filter(function (v) { return v.variantOf === id; }).map(function (v) { return v.id; }))
@@ -1121,6 +1122,50 @@
       '<p>© ' + new Date().getFullYear() + ' ' + esc(site.owner || site.name || '디지털 연습장') + '. 무단 복제·재판매를 금지해요.</p>';
   }
 
+  // ---------- 익명 방문 통계 (선택) ----------
+  // js/site-config.js 의 analyticsToken 에 Cloudflare Web Analytics 토큰을 넣었을 때만 불러온다.
+  // 비어 있으면 아무것도 불러오지 않는다. 쿠키를 쓰지 않는 익명 통계다.
+  const analyticsOn = !!(site.analyticsToken && /^https?:$/.test(location.protocol));
+  if (analyticsOn) {
+    const b = document.createElement('script');
+    b.defer = true;
+    b.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    b.setAttribute('data-cf-beacon', JSON.stringify({ token: String(site.analyticsToken) }));
+    document.head.appendChild(b);
+  }
+
+  // ---------- 화면 오류 기록 (이 기기 안에만, 최근 20개) ----------
+  // 밖으로 보내지 않는다. 적는 것: 시각, 오류 문장(앞 200자), 파일 이름·줄 번호, 페이지 이름(주소 뒤 ?… 는 뺌).
+  // 화면에 입력한 글자나 기록 같은 개인정보는 적지 않는다.
+  const ERR_KEY = 'errors';
+  function fileOnly(u) { return String(u || '').split(/[?#]/)[0].split('/').pop(); }
+  function logError(msg, src, line, col) {
+    try {
+      const list = store.get(ERR_KEY, []);
+      list.push({
+        t: (function (d) { function p(n) { return String(n).padStart(2, '0'); } return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); })(new Date()), // 이 기기의 시각
+        page: fileOnly(location.pathname) || 'index.html',
+        msg: String(msg || '알 수 없는 오류').replace(/\s+/g, ' ').slice(0, 200),
+        at: fileOnly(src) + (line ? ':' + line + (col ? ':' + col : '') : ''),
+        ua: (navigator.userAgent || '').replace(/\s+/g, ' ').slice(0, 120),
+      });
+      store.set(ERR_KEY, list.slice(-20));
+    } catch (e) { /* 기록 못 해도 그냥 넘어감 */ }
+  }
+  window.addEventListener('error', function (e) {
+    if (e && e.target && e.target !== window && e.target.tagName) { logError('파일을 못 불러옴: ' + e.target.tagName.toLowerCase(), e.target.src || e.target.href, 0, 0); return; }
+    logError(e && e.message, e && e.filename, e && e.lineno, e && e.colno);
+  }, true);
+  window.addEventListener('unhandledrejection', function (e) {
+    const r = e && e.reason;
+    logError('처리 안 된 오류: ' + (r && r.message ? r.message : String(r)), r && r.stack ? (String(r.stack).match(/(https?:\/\/[^\s)]+?):(\d+):(\d+)/) || [])[1] : '', 0, 0);
+  });
+  const errors = {
+    list: function () { return store.get(ERR_KEY, []); },
+    clear: function () { store.remove(ERR_KEY); },
+    log: logError,
+  };
+
   // 오프라인으로도 쓰고 홈 화면에 추가할 수 있게 (인터넷 주소로 열었을 때만)
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener('load', function () {
@@ -1136,6 +1181,8 @@
     org: org,
     showOrg: showOrg,
     footer: footer,
+    errors: errors,
+    analyticsOn: analyticsOn,
     paintIcons: paintIcons,
     keyStep: keyStep,
     pick: pick,

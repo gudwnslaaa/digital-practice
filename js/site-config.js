@@ -14,6 +14,10 @@ window.DP_SITE = {
   kakao: '',            // 카카오톡 채널·오픈채팅 주소, 예: 'https://open.kakao.com/o/xxxx'
   formUrl: '',          // 구글 설문 등 도입 문의 양식 주소
 
+  // 익명 방문 통계 (선택): Cloudflare Web Analytics 의 토큰(공개돼도 되는 값)을 넣으면 그때만 켜져요.
+  // 비워 두면 아무것도 불러오지 않아요. 켜면 이용 안내(terms.html) 문구도 '쿠키 없는 익명 방문 통계만 써요'로 바뀌어요.
+  analyticsToken: '',
+
   // 요금 안내 (기관 도입 안내 페이지). price 를 비우면 '문의해 주세요'로 나와요.
   plans: [
     { name: '무료 체험', price: '무료', unit: '', items: ['모든 연습 바로 사용', '강사용 화면·QR·인쇄물', '수료증 만들기'], note: '수업에 맞는지 먼저 써 보세요.' },

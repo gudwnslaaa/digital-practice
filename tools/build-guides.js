@@ -67,9 +67,10 @@ const OG_IMAGE = BASE + 'img/og.png';
 
 // ---------- 첫 화면 묶음 (index.html 이 이 순서대로 카드를 그림) ----------
 const GROUPS = [
-  { name: '처음이라면', ids: ['cafe'] },
+  // 카페는 맨 위 큰 시작 버튼과 같은 곳이라 처음에는 숨김. 이미 해 본 기기(큰 버튼이 '이어서 하기'로 바뀜)에서만 보인다
+  { name: '처음이라면', ids: ['cafe'], first: true },
   { name: '가게', ids: ['fastfood', 'cinema', 'mart'] },
-  { name: '병원·은행·역·주민센터', ids: ['hospital', 'hospay', 'atm', 'civil', 'train'] },
+  { name: '병원·은행·역·주민센터', ids: ['hospital', 'hospay', 'atm', 'civil', 'train', 'subway'] },
   { name: '휴대폰', ids: ['delivery', 'smishing'] },
 ];
 
@@ -93,6 +94,8 @@ const GUIDE_SEO = {
     desc: '주민센터 무인 민원 발급기로 주민등록 등본을 뽑는 연습이에요. 서류 고르기, 연습용 주민번호 입력, 지문 확인 흉내, 발급 내용 고르기, 수수료 카드 결제까지 미리 해 봐요.' },
   train: { h1: '기차표 발매기 사용법 연습', sub: '경로 할인으로 기차표 사기',
     desc: '역 기차표 발매기 사용법을 미리 연습해요. 도착역과 날짜 고르기, 경로 할인 인원 정하기, 출발 시간과 창가 자리 고르기, 할인 금액 확인과 카드 결제까지 실제처럼 따라 해 봐요.' },
+  subway: { h1: '지하철 우대용 1회권 발급 연습', sub: '신분증 올리기부터 보증금 500원 돌려받기까지',
+    desc: '만 65세 이상 어르신이 지하철 발매기에서 우대용 1회권을 받는 연습이에요. 우대용 버튼 찾기, 신분증 다시 올리기, 내릴 역 고르기, 보증금 500원 넣고 내린 뒤 환급기에서 돌려받기까지.' },
   delivery: { h1: '배달 앱 주문 연습', sub: '메뉴 담기부터 주소 확인까지',
     desc: '휴대폰 배달 앱 주문을 미리 연습해요. 음식 종류와 가게 고르기, 메뉴 수량 정하기, 장바구니 담기, 배달비 확인, 주소 확인과 요청 사항 고르기까지. 실제 결제 직전에서 멈춰요.' },
   smishing: { h1: '가짜 문자(스미싱) 구별하기 연습', sub: '택배·가족 사칭·지원금 사기 문자 알아보기',
@@ -103,7 +106,7 @@ const GUIDE_SEO = {
 const PAGES = [
   { file: 'index.html', url: '', index: true,
     title: '디지털 연습장 — 어르신 키오스크·ATM·휴대폰 사용법 무료 연습',
-    desc: '카페·햄버거·마트 키오스크, 병원 접수·수납기, 은행 ATM, 기차표, 민원 발급기, 배달 앱, 가짜 문자 구별까지. 설치 없이 실제처럼 미리 눌러 보는 어르신 디지털 연습 사이트예요.' },
+    desc: '카페·햄버거·마트 키오스크, 병원 접수·수납기, 은행 ATM, 기차표·지하철, 민원 발급기, 배달 앱, 가짜 문자 구별까지. 설치 없이 실제처럼 미리 눌러 보는 어르신 디지털 연습 사이트예요.' },
   { file: 'intro.html', url: 'intro.html', index: true,
     title: '기관·강사 도입 안내 — 어르신 디지털 교육 실습 도구 | 디지털 연습장',
     desc: '복지관·주민센터·디지털배움터·도서관을 위한 어르신 디지털 실습 도구예요. 실습 기계 없이 휴대폰으로 키오스크 수업을 하고, 강사용 QR·인쇄물·교육과정안·수료증도 함께 써요.' },
@@ -285,7 +288,7 @@ function staticList() {
   // 타일 = 그림 + 이름 (+ 다 했으면 ✓). 한 번 누르면 그 연습의 시작 창으로
   return '<!-- practice-list:start (tools/build-guides.js 가 만듦. 자바스크립트는 색과 ‘다 했어요’ 표시만 꾸며요) -->\n' +
     groups.filter((x) => x.list.length).map((x, gi) =>
-      '<section class="group" aria-labelledby="g' + gi + '">\n  <h2 id="g' + gi + '">' + esc(x.g.name) + '</h2>\n  <ul class="tiles">\n' +
+      '<section class="group" aria-labelledby="g' + gi + '"' + (x.g.first ? ' data-first hidden' : '') + '>\n  <h2 id="g' + gi + '">' + esc(x.g.name) + '</h2>\n  <ul class="tiles">\n' +
       x.list.map((p) => '    <li><a class="tile" data-id="' + esc(p.id) + '" href="practice.html?id=' + encodeURIComponent(p.id) + '">' +
         '<span class="pic"><i data-ico="' + esc(p.id) + '"></i></span><span class="t-name">' + esc(p.title) + '</span><span class="t-done" hidden>✓ 다 했어요</span></a></li>').join('\n') +
       '\n  </ul>\n</section>').join('\n') + '\n<!-- practice-list:end -->';
