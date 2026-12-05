@@ -227,7 +227,62 @@
     if (r.width && (r.width < 55.5 || r.height < 55.5)) report.issues.push('바깥 작은 버튼 "' + b.textContent.trim().slice(0, 12) + '" ' + Math.round(r.width) + '×' + Math.round(r.height));
   });
   if (document.documentElement.scrollWidth > window.innerWidth + 1) report.issues.push('가로로 넘침 ' + document.documentElement.scrollWidth + ' > ' + window.innerWidth);
+  // 5-4) '바로 누를 곳으로' 건너뛰기 링크: Tab 첫 순서이고, 누르면 초점이 눌러야 할 곳으로
+  (function () {
+    const skip = document.getElementById('skip');
+    if (!skip) { report.fail.push('건너뛰기 링크 "바로 누를 곳으로" 없음'); return; }
+    const focusables = document.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])');
+    if (focusables[0] !== skip) report.fail.push('건너뛰기 링크가 Tab 첫 순서가 아님');
+    DP.start('cafe', 'guided');
+    skip.click();
+    const want = q(D.target());
+    if (!want || document.activeElement !== want) report.fail.push('건너뛰기 링크를 눌러도 초점이 눌러야 할 곳에 안 감');
+    else report.ok.push('건너뛰기 링크 → 눌러야 할 곳');
+    D.keyboard = false;
+    want && want.blur();
+  })();
   report.issues = report.issues.filter(function (v, i, a) { return a.indexOf(v) === i; });
-  window.DP_CHECK = report;
-  console.log('자동 점검', JSON.stringify(report, null, 1));
+
+  // 7) 폰 가로 화면(740×360): 모든 연습, 모든 단계에서 눌러야 할 곳이 화면 안에 보이고 안내 칸에 가려지지 않아야 함
+  function landscape() {
+    return new Promise(function (resolve) {
+      const f = document.createElement('iframe');
+      f.setAttribute('aria-hidden', 'true');
+      f.style.cssText = 'position:fixed;left:0;top:0;width:740px;height:360px;border:0;opacity:0.01;pointer-events:none;z-index:-1';
+      f.onload = function () {
+        const w = f.contentWindow, d = f.contentDocument, LD = w.DP.debug;
+        LD.noRecord = true; LD.noDebounce = true; LD.instantScroll = true;
+        let bad = 0;
+        w.DP.practices.forEach(function (p) {
+          w.DP.start(p.id, 'guided');
+          let guard = 0;
+          while (!LD.finished && guard++ < 150) {
+            const el = d.querySelector('#screen [data-act="' + w.CSS.escape(LD.target()) + '"]');
+            if (!el) { report.fail.push('가로 ' + p.id + ': "' + LD.target() + '" 없음'); bad++; break; }
+            LD.positionHint();
+            const r = el.getBoundingClientRect();
+            const inView = r.top >= -1 && r.bottom <= w.innerHeight + 1 && r.left >= -1 && r.right <= w.innerWidth + 1;
+            const hit = d.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            const covered = !hit || !(hit === el || el.contains(hit));
+            if (!inView || covered) {
+              report.fail.push('가로 ' + p.id + ' ' + (LD.step + 1) + '단계: 눌러야 할 곳이 ' + (!inView ? '화면 밖' : '가려짐') + ' (' + LD.target() + ')');
+              bad++;
+            }
+            el.click();
+          }
+        });
+        if (d.documentElement.scrollWidth > w.innerWidth + 1) report.issues.push('가로 화면에서 옆으로 넘침 ' + d.documentElement.scrollWidth);
+        if (!bad) report.ok.push('가로 화면 740×360: ' + w.DP.practices.length + '개 연습 모든 단계에서 눌러야 할 곳이 보임');
+        f.remove();
+        resolve();
+      };
+      f.src = 'practice.html?id=cafe&probe=landscape';
+      document.body.appendChild(f);
+    });
+  }
+  landscape().then(function () {
+    report.issues = report.issues.filter(function (v, i, a) { return a.indexOf(v) === i; });
+    window.DP_CHECK = report;
+    console.log('자동 점검', JSON.stringify(report, null, 1));
+  });
 })();

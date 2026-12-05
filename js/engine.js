@@ -55,8 +55,10 @@
     kakao: fakeUA ? /^kakao/.test(fakeUA) : /KAKAOTALK/i.test(UA),
     android: fakeUA ? fakeUA === 'kakao-android' : /Android/i.test(UA),
     ios: fakeUA ? fakeUA === 'kakao-ios' : (/iPhone|iPad|iPod/i.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)),
-    tts: 'speechSynthesis' in window && fakeUA !== 'kakao-android',
   };
+  // 안드로이드 카카오톡 안 브라우저는 speechSynthesis 가 있어 보여도 소리가 안 나는 일이 많아 늘 '크롬으로 열기'를 권한다
+  env.kakaoAndroid = env.kakao && env.android;
+  env.tts = 'speechSynthesis' in window && !env.kakaoAndroid;
 
   const practices = [];
   const byId = {};
@@ -233,7 +235,7 @@
 
   // 소리가 안 나올 때 보여 줄 안내 (카카오톡 안 브라우저 등)
   function soundAdvice() {
-    if (env.kakao && env.android && !env.tts) {
+    if (env.kakaoAndroid) {
       return { level: 'strong', text: '카카오톡 안에서는 소리 안내가 안 나와요. 글씨 안내는 그대로 볼 수 있어요. 소리를 들으려면 ‘크롬으로 열기’를 눌러 주세요.', chrome: true };
     }
     if (env.kakao && env.ios) {
@@ -244,7 +246,22 @@
     }
     return null;
   }
-  function chromeUrl() { return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href.replace(/([?&])ua=[^&]*&?/, '$1').replace(/[?&]$/, '')); }
+  function cleanHref() { return location.href.replace(/([?&])ua=[^&]*&?/, '$1').replace(/[?&]$/, ''); }
+  function chromeUrl() {
+    if (env.kakao) return 'kakaotalk://web/openExternal?url=' + encodeURIComponent(cleanHref());
+    const u = cleanHref().replace(/^https?:\/\//, '');
+    return 'intent://' + u + '#Intent;scheme=' + (location.protocol === 'http:' ? 'http' : 'https') + ';package=com.android.chrome;end';
+  }
+  // 소리가 실제로 안 나왔을 때(2초 안에 말이 시작되지 않음) 어떤 브라우저든 보여 줄 안내
+  function noSoundAdvice() {
+    const a = soundAdvice();
+    if (a && a.chrome) return a;
+    if (env.android) return { level: 'strong', text: '목소리가 나오지 않았어요. 휴대폰 소리를 키워 보고, 그래도 안 되면 ‘크롬으로 열기’를 눌러 주세요. 글씨 안내는 그대로 볼 수 있어요.', chrome: true };
+    return a || { level: 'strong', text: '목소리가 나오지 않았어요. 휴대폰 소리를 키워 보고, 그래도 안 되면 크롬·삼성 인터넷·사파리로 열어 주세요. 글씨 안내는 그대로 볼 수 있어요.' };
+  }
+  function adviceHtml(a) {
+    return '<span>' + esc(a.text) + '</span>' + (a.chrome ? ' <a class="tool primary" href="' + esc(chromeUrl()) + '">' + icon('external') + '크롬으로 열기</a>' : '');
+  }
   // 첫 화면·연습 화면 위쪽에 안내 띠를 붙인다
   function showNotices(after) {
     const a = soundAdvice();
@@ -258,27 +275,20 @@
     box.querySelector('[data-notice-close]').addEventListener('click', function () { box.remove(); positionHint(); });
     after.insertAdjacentElement('afterend', box);
   }
-  // 첫 화면 '소리 확인하기'
+  // 첫 화면 '소리 들어 보기': 2초 안에 실제로 말이 시작되지 않으면(onstart 없음) 어떤 브라우저든 같은 안내를 보인다
   function soundCheck(out) {
-    const a = soundAdvice();
     let started = false;
     const ok = speak('소리 확인이에요. 이 목소리가 들리면 연습할 준비가 끝났어요.', true, function () { started = true; });
     out.className = 'sound-result';
-    if (!ok) {
-      out.textContent = a ? a.text : '이 기기에서는 소리 안내가 안 나와요. 글씨 안내는 그대로 볼 수 있어요.';
-      out.classList.add('warn');
-      return;
-    }
+    function fail() { out.innerHTML = adviceHtml(noSoundAdvice()); out.classList.add('warn'); }
+    if (!ok) { fail(); return; }
     out.textContent = '목소리가 나오는 중이에요…';
     setTimeout(function () {
-      const speaking = started || (window.speechSynthesis && window.speechSynthesis.speaking);
-      if (speaking) {
+      if (started) {
+        const a = soundAdvice();
         out.textContent = '목소리가 들리면 준비 끝이에요. 안 들리면 휴대폰 옆 소리 버튼으로 소리를 키워 보세요.' + (a ? ' ' + a.text : '');
-      } else {
-        out.textContent = '목소리가 안 나오는 것 같아요. 휴대폰 소리를 키워 보세요.' + (a ? ' ' + a.text : ' 그래도 안 되면 크롬이나 삼성 인터넷으로 열어 주세요.');
-        out.classList.add('warn');
-      }
-    }, 1800);
+      } else fail();
+    }, 2000);
   }
 
   // ---------- 손떨림 대비: 같은 버튼을 0.4초 안에 또 누르면 무시 ----------
@@ -313,9 +323,15 @@
     r.last = new Date().toISOString();
     all[id] = r;
     store.set('records', all);
+    // 강사용 '오늘 수업 기록'용: 날짜(이 기기 시각)·연습·방법·걸린 초·과제 성공만 (이름 같은 개인정보 없음)
+    const log = store.get('log', []);
+    log.push({ d: localDay(), id: id, mode: mode, secs: seconds, ok: mode === 'solo' ? !!success : null });
+    store.set('log', log.slice(-500));
     return r;
   }
-  function clearRecords() { store.remove('records'); }
+  function localDay(d) { d = d || new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function dayLog(day) { return store.get('log', []).filter(function (x) { return x.d === (day || localDay()); }); }
+  function clearRecords() { store.remove('records'); store.remove('log'); }
 
   // ---------- 화면 부품 만들기 ----------
   function esc(s) {
@@ -529,6 +545,13 @@
     if (el && document.activeElement !== el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } }
   }
 
+  let instantScroll = false; // 자동 점검용: 부드러운 스크롤 대신 바로
+  // '바로 누를 곳으로' 건너뛰기 링크: 지금 눌러야 할 곳(시간 경고면 '계속하기', 되돌리기를 기다리면 '되돌리기')으로 초점
+  function focusTarget() {
+    keyboard = true;
+    focusNext(lastAct);
+    return document.activeElement;
+  }
   function hintVisible() { return mode === 'guided' || showHintOnce; }
 
   function hideHint() { els.ring.classList.remove('on'); els.tag.classList.remove('on'); }
@@ -546,11 +569,13 @@
       // 휴대폰에서는 안내 칸이 위에 붙어 있으니, 그 아래 남은 곳의 가운데로 버튼을 데려온다
       const r = el.getBoundingClientRect();
       const guide = document.querySelector('.guide');
-      const topLimit = guide && matchMedia('(max-width: 999px)').matches ? guide.offsetHeight + 12 : 0;
+      const gr = guide && guide.getBoundingClientRect();
+      const side = gr && gr.right <= r.left + 1;   // 가로 화면: 안내 칸이 왼쪽 띠로 옆에 있음
+      const topLimit = guide && !side && matchMedia('(max-width: 999px)').matches ? guide.offsetHeight + 12 : 0;
       if (r.top < topLimit || r.bottom > window.innerHeight) {
         const room = window.innerHeight - topLimit;
         const dy = r.top - (topLimit + Math.max(0, (room - r.height) / 2));
-        window.scrollBy({ top: dy, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        window.scrollBy({ top: dy, behavior: instantScroll || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         setTimeout(positionHint, 450);
       }
     }
@@ -928,7 +953,7 @@
       document.getElementById('stage-mode').hidden = which !== 'mode';
       document.getElementById('stage-mission').hidden = which !== 'mission';
       els.start.hidden = false;
-      const first = els.start.querySelector(which === 'mode' ? '[data-start="' + (m === 'solo' ? 'solo' : 'guided') + '"]' : '[data-mission]');
+      const first = els.start.querySelector(which === 'mode' ? '[data-start="guided"]' : '[data-mission]');
       if (first) first.focus();
     }
     list.addEventListener('click', function (ev) {
@@ -948,7 +973,7 @@
         if (ov === els.start) {
           e.preventDefault();
           if (!document.getElementById('stage-mission').hidden) showModes('mode');
-          else { setMode('guided'); start(P.id, 'guided'); keyboard = true; focusNext(); }
+          else location.href = 'index.html';
           return;
         }
         if (warnOn) { e.preventDefault(); resetTimer(); showStep(false); return; }
@@ -965,6 +990,8 @@
     });
 
     els.screen.addEventListener('click', onScreenClick);
+    const skip = document.getElementById('skip');
+    if (skip) skip.addEventListener('click', function (e) { e.preventDefault(); focusTarget(); });
     document.getElementById('restart').addEventListener('click', function () { start(P.id, mode, missionIndex); });
     document.getElementById('repeat').addEventListener('click', function () { if (!finished) speak(els.say.innerHTML + ' ' + els.sub.textContent); });
     els.undo.addEventListener('click', undo);
@@ -1198,6 +1225,8 @@
     soundCheck: soundCheck,
     showNotices: showNotices,
     records: records,
+    dayLog: dayLog,
+    localDay: localDay,
     clearRecords: clearRecords,
     bindSettingButtons: bindSettingButtons,
     applySettings: applySettings,
@@ -1228,6 +1257,9 @@
       undo: undo,
       set noRecord(v) { noRecord = !!v; },
       set noDebounce(v) { noDebounce = !!v; },
+      set instantScroll(v) { instantScroll = !!v; },
+      focusTarget: focusTarget,
+      positionHint: function () { positionHint(true); },
     },
   };
   applySettings();

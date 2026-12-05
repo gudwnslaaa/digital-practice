@@ -1,19 +1,25 @@
 /* 디지털 연습장 오프라인 지원
  * 처음 열 때 모든 파일을 기기에 담아 두고, 인터넷이 되면 늘 새 파일을 받아 온다(새 내용이 바로 보이게).
- * 인터넷이 안 되면 담아 둔 파일로 연다. 파일을 추가하면 아래 FILES 와 VERSION 을 고친다.
+ * 인터넷이 안 되면 담아 둔 파일로 연다. FILES 는 node tools/build-guides.js 가 자동으로 맞추고, VERSION 은 올릴 때마다 손으로 바꾼다.
  */
-const VERSION = 'dp-2026-12-07';
+const VERSION = 'dp-2026-12-09';
+// files:start (tools/build-guides.js 가 만듦)
 const FILES = [
-  './', 'index.html', 'practice.html', 'print.html', 'teacher.html', 'manifest.webmanifest',
-  'css/design-settings.css', 'css/common.css',
-  'js/engine.js', 'js/qr.js',
-  'js/practices/cafe.js', 'js/practices/fastfood.js', 'js/practices/train.js', 'js/practices/subway.js', 'js/practices/hospital.js',
-  'js/practices/atm.js', 'js/practices/delivery.js', 'js/practices/cinema.js', 'js/practices/civil.js',
-  'js/practices/cafe-b.js', 'js/practices/fastfood-b.js', 'js/practices/train-b.js', 'js/practices/smishing.js',
-  'js/practices/mart.js', 'js/practices/hospay.js', 'brochure.html', 'audio/lines.csv',
-  'certificate.html', 'intro.html', 'curriculum.html', 'terms.html', 'js/site-config.js', 'img/og.png',
-  'img/icon.svg', 'img/icon-192.png',
+  './', '404.html', 'brochure.html', 'certificate.html',
+  'curriculum.html', 'index.html', 'intro.html', 'practice.html',
+  'print.html', 'quote.html', 'teacher.html', 'terms.html',
+  'manifest.webmanifest', 'audio/lines.csv', 'css/common.css', 'css/design-settings.css',
+  'css/guide.css', 'js/engine.js', 'js/qr.js', 'js/site-config.js',
+  'js/practices/atm.js', 'js/practices/cafe-b.js', 'js/practices/cafe.js', 'js/practices/cinema.js',
+  'js/practices/civil.js', 'js/practices/delivery.js', 'js/practices/fastfood-b.js', 'js/practices/fastfood.js',
+  'js/practices/hospay.js', 'js/practices/hospital.js', 'js/practices/mart.js', 'js/practices/smishing.js',
+  'js/practices/subway.js', 'js/practices/train-b.js', 'js/practices/train.js', 'guide/atm.html',
+  'guide/cafe.html', 'guide/cinema.html', 'guide/civil.html', 'guide/delivery.html',
+  'guide/fastfood.html', 'guide/hospay.html', 'guide/hospital.html', 'guide/mart.html',
+  'guide/smishing.html', 'guide/subway.html', 'guide/train.html', 'img/icon-192.png',
+  'img/icon.svg', 'img/og.png',
 ];
+// files:end
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

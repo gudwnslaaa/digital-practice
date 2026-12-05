@@ -122,6 +122,9 @@ const PAGES = [
   { file: 'terms.html', url: 'terms.html', index: true,
     title: '이용 안내·개인정보 처리 안내 | 디지털 연습장',
     desc: '디지털 연습장 이용 안내와 개인정보 처리 안내예요. 이름·전화번호 같은 개인정보를 받지 않고, 연습 완료 기록은 그 기기의 브라우저에만 남아요. 화면 속 가게·기관 이름은 모두 가상이에요.' },
+  { file: 'quote.html', url: 'quote.html', index: false,
+    title: '견적서·도입 신청서 만들기 | 디지털 연습장',
+    desc: '복지관·주민센터·도서관 담당자가 디지털 연습장 견적서나 도입 신청서를 화면에서 바로 적어 A4로 인쇄하는 양식이에요. 기관명·담당자·수량·기간을 적으면 요금이 채워지고, 적은 내용은 저장되지 않아요.' },
   { file: 'practice.html', url: 'practice.html', index: false,
     title: '연습 화면 | 디지털 연습장',
     desc: '디지털 연습장의 연습 화면이에요. 알려 주며 하기는 누를 곳을 알려 주고, 혼자서 해 보기는 힌트 없이 오늘의 과제를 해요. 연습별 사용법 글은 안내 페이지에서 볼 수 있어요. 틀려도 괜찮아요.' },
@@ -328,6 +331,27 @@ const entries = PAGES.filter((p) => p.index).map((p) => ({ loc: BASE + p.url, fi
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   entries.map((e) => '  <url><loc>' + esc(e.loc) + '</loc><lastmod>' + day(e.file) + '</lastmod></url>').join('\n') + '\n</urlset>\n');
 write('robots.txt', '# 모든 검색로봇(구글봇·네이버 Yeti 포함)에 모든 파일(css·js 포함)을 열어 둬요.\nUser-agent: *\nAllow: /\n\nSitemap: ' + BASE + 'sitemap.xml\n');
+
+// ---------- 4-1. sw.js 오프라인 파일 목록 (FILES) ----------
+// 공개 페이지·연습별 안내(guide)·css·js·그림·녹음 목록을 모두 담는다. 파일을 더하거나 빼면 여기서 자동으로 맞춰진다.
+// (VERSION 은 올릴 때마다 손으로 바꾼다: README '고친 뒤 다시 올릴 때')
+function listDir(dir, re) {
+  try { return fs.readdirSync(path.join(ROOT, dir)).filter((f) => re.test(f)).sort().map((f) => (dir ? dir + '/' : '') + f); } catch (e) { return []; }
+}
+const swFiles = ['./']
+  .concat(listDir('', /\.html$/), ['manifest.webmanifest', 'audio/lines.csv'])
+  .concat(listDir('css', /\.css$/), listDir('js', /\.js$/), listDir('js/practices', /\.js$/))
+  .concat(listDir('guide', /\.html$/), listDir('img', /\.(png|svg|jpg|webp)$/));
+{
+  const sw = read('sw.js');
+  const lines = [];
+  for (let k = 0; k < swFiles.length; k += 4) lines.push('  ' + swFiles.slice(k, k + 4).map((f) => "'" + f + "'").join(', ') + ',');
+  const block = '// files:start (tools/build-guides.js 가 만듦)\nconst FILES = [\n' + lines.join('\n') + '\n];\n// files:end';
+  const re = /\/\/ files:start[\s\S]*?\/\/ files:end/;
+  const next = re.test(sw) ? sw.replace(re, () => block) : sw.replace(/const FILES = \[[\s\S]*?\];/, () => block);
+  if (next !== sw) write('sw.js', next);
+  ['guide/cafe.html', 'css/guide.css', '404.html'].forEach((f) => { if (swFiles.indexOf(f) < 0) problems.push('sw.js 목록에 ' + f + ' 없음'); });
+}
 
 // ---------- 5. 검사 ----------
 const all = heads.map((h) => ({ file: h.page.file, html: h.html, index: h.page.index }))

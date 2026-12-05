@@ -19,10 +19,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <!-- seo:end -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%2317324d%22/%3E%3Ctext x=%2250%22 y=%2267%22 font-size=%2248%22 text-anchor=%22middle%22 fill=%22%23fff%22 font-weight=%22700%22%3E연%3C/text%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/design-settings.css?v=20261207">
+<link rel="stylesheet" href="css/design-settings.css?v=20261209">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17324d">
-<link rel="stylesheet" href="css/common.css?v=20261207">
+<link rel="stylesheet" href="css/common.css?v=20261209">
 <style>
   .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; display: grid; gap: 28px; }
   .wrap h2 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 10px; }
@@ -57,6 +57,19 @@
   .steps-list { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; font-size: 1.05rem; }
   .steps-list b { display: block; }
   .steps-list span { color: var(--ink-soft); }
+  .today-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 6px 0 14px; }
+  .today-stats div { border: 1px solid var(--line); border-radius: var(--radius-m); padding: 12px; text-align: center; font-size: 1rem; color: var(--ink); }
+  .today-stats b { display: block; font-size: 1.6rem; }
+  .today-table table { width: 100%; border-collapse: collapse; font-size: 1rem; }
+  .today-table th, .today-table td { border: 1px solid var(--line); padding: 8px; text-align: left; color: var(--ink); }
+  .today-table th { background: var(--primary-soft); }
+  @media (max-width: 520px) { .today-stats { grid-template-columns: 1fr; } }
+  /* '오늘 기록 인쇄하기': 이 칸만 종이에 */
+  @media print {
+    body.print-today .topbar, body.print-today .site-foot, body.print-today .notice, body.print-today .no-print { display: none !important; }
+    body.print-today .wrap > *:not(#today-panel) { display: none !important; }
+    body.print-today .panel { box-shadow: none; border: 0; padding: 0; }
+  }
   .err-box { background: #f6f8fa; border: 1px solid var(--line); border-radius: var(--radius-s); padding: 12px; margin: 0; font-size: 16px; line-height: 1.5; color: var(--ink); white-space: pre-wrap; word-break: break-all; max-height: 22em; overflow: auto; }
 
   table { width: 100%; border-collapse: collapse; font-size: 1rem; }
@@ -151,6 +164,18 @@
     <p><code>index.html?ua=kakao-android</code> 카카오톡 안에서 열었을 때 나오는 안내를 미리 볼 수 있어요.</p>
   </section>
 
+  <section class="panel" id="today-panel" aria-labelledby="today-title">
+    <h2 id="today-title">오늘 수업 기록</h2>
+    <p>이 기기에서 오늘(<span id="today-date"></span>) 끝낸 연습만 세요. 이름 같은 개인정보는 없고, 기록은 이 기기 안에만 있어요.</p>
+    <div class="today-stats" id="today-stats"></div>
+    <div class="today-table" id="today-table"></div>
+    <div class="row no-print">
+      <button type="button" class="tool" id="today-copy">오늘 기록 복사하기</button>
+      <button type="button" class="tool" id="today-print"><i data-ico="print"></i>오늘 기록 인쇄하기</button>
+    </div>
+    <p class="msg no-print" id="today-msg" aria-live="polite"></p>
+  </section>
+
   <section class="panel" aria-labelledby="err-title">
     <h2 id="err-title">오류 기록 보기·복사</h2>
     <p>화면이 멈추거나 이상할 때 이 기기에 남은 오류 기록(최근 20개)이에요. 밖으로 보내지 않아요. 문의할 때 ‘복사하기’로 붙여 넣어 주세요. 이름·입력한 글자 같은 개인정보는 적지 않아요.</p>
@@ -164,24 +189,24 @@
 </div>
 
 <footer class="site-foot" id="foot"></footer>
-<script src="js/site-config.js?v=20261207"></script>
-<script src="js/engine.js?v=20261207"></script>
-<script src="js/qr.js?v=20261207"></script>
-<script src="js/practices/cafe.js?v=20261207"></script>
-<script src="js/practices/cafe-b.js?v=20261207"></script>
-<script src="js/practices/fastfood.js?v=20261207"></script>
-<script src="js/practices/fastfood-b.js?v=20261207"></script>
-<script src="js/practices/train.js?v=20261207"></script>
-<script src="js/practices/subway.js?v=20261207"></script>
-<script src="js/practices/train-b.js?v=20261207"></script>
-<script src="js/practices/hospital.js?v=20261207"></script>
-<script src="js/practices/atm.js?v=20261207"></script>
-<script src="js/practices/delivery.js?v=20261207"></script>
-<script src="js/practices/cinema.js?v=20261207"></script>
-<script src="js/practices/civil.js?v=20261207"></script>
-<script src="js/practices/smishing.js?v=20261207"></script>
-<script src="js/practices/mart.js?v=20261207"></script>
-<script src="js/practices/hospay.js?v=20261207"></script>
+<script src="js/site-config.js?v=20261209"></script>
+<script src="js/engine.js?v=20261209"></script>
+<script src="js/qr.js?v=20261209"></script>
+<script src="js/practices/cafe.js?v=20261209"></script>
+<script src="js/practices/cafe-b.js?v=20261209"></script>
+<script src="js/practices/fastfood.js?v=20261209"></script>
+<script src="js/practices/fastfood-b.js?v=20261209"></script>
+<script src="js/practices/train.js?v=20261209"></script>
+<script src="js/practices/subway.js?v=20261209"></script>
+<script src="js/practices/train-b.js?v=20261209"></script>
+<script src="js/practices/hospital.js?v=20261209"></script>
+<script src="js/practices/atm.js?v=20261209"></script>
+<script src="js/practices/delivery.js?v=20261209"></script>
+<script src="js/practices/cinema.js?v=20261209"></script>
+<script src="js/practices/civil.js?v=20261209"></script>
+<script src="js/practices/smishing.js?v=20261209"></script>
+<script src="js/practices/mart.js?v=20261209"></script>
+<script src="js/practices/hospay.js?v=20261209"></script>
 <script>
 (function () {
   const PUBLIC = DP.site.publicUrl || 'https://gudwnslaaa.github.io/digital-practice/';
@@ -287,6 +312,55 @@
     DP.errors.clear(); drawErr();
     document.getElementById('err-msg').textContent = '오류 기록을 지웠어요.';
   });
+
+  // 오늘 수업 기록 (이 기기에서 오늘 끝낸 연습)
+  function secText(n) { n = Math.round(n); return (n >= 60 ? Math.floor(n / 60) + '분 ' : '') + (n % 60) + '초'; }
+  function todaySummary() {
+    const log = DP.dayLog();
+    const done = log.length;
+    const ok = log.filter(function (x) { return x.ok === true; }).length;
+    const secs = log.map(function (x) { return x.secs; }).filter(function (n) { return typeof n === 'number' && n > 0; });
+    const avg = secs.length ? secs.reduce(function (a, b) { return a + b; }, 0) / secs.length : 0;
+    const per = {};
+    log.forEach(function (x) {
+      const p = DP.byId[x.id];
+      const name = p ? p.title : x.id;
+      const r = per[name] || (per[name] = { guided: 0, solo: 0, ok: 0 });
+      r[x.mode === 'solo' ? 'solo' : 'guided']++;
+      if (x.ok === true) r.ok++;
+    });
+    return { day: DP.localDay(), done: done, ok: ok, avg: avg, per: per };
+  }
+  function drawToday() {
+    const t = todaySummary();
+    document.getElementById('today-date').textContent = t.day;
+    document.getElementById('today-stats').innerHTML =
+      '<div><b>' + t.done + '번</b>끝낸 연습</div><div><b>' + t.ok + '개</b>성공한 과제</div><div><b>' + (t.done ? secText(t.avg) : '-') + '</b>평균 걸린 시간</div>';
+    const names = Object.keys(t.per);
+    document.getElementById('today-table').innerHTML = names.length
+      ? '<table><thead><tr><th scope="col">연습</th><th scope="col">알려 주며 하기</th><th scope="col">혼자서 해 보기</th><th scope="col">성공한 과제</th></tr></thead><tbody>' +
+        names.map(function (n) { const r = t.per[n]; return '<tr><td>' + esc(n) + '</td><td>' + r.guided + '번</td><td>' + r.solo + '번</td><td>' + r.ok + '개</td></tr>'; }).join('') + '</tbody></table>'
+      : '<p>오늘 이 기기에서 끝낸 연습이 아직 없어요.</p>';
+    document.getElementById('today-copy').disabled = !t.done;
+    document.getElementById('today-print').disabled = !t.done;
+    return t;
+  }
+  drawToday();
+  window.addEventListener('pageshow', drawToday);
+  document.getElementById('today-copy').addEventListener('click', function () {
+    const t = drawToday(), msg = document.getElementById('today-msg');
+    const text = '디지털 연습장 오늘 수업 기록 (' + t.day + ', 이 기기)\n' +
+      '끝낸 연습 ' + t.done + '번 · 성공한 과제 ' + t.ok + '개 · 평균 걸린 시간 ' + (t.done ? secText(t.avg) : '-') + '\n' +
+      Object.keys(t.per).map(function (n) { const r = t.per[n]; return '- ' + n + ': 알려 주며 하기 ' + r.guided + '번, 혼자서 해 보기 ' + r.solo + '번, 성공한 과제 ' + r.ok + '개'; }).join('\n');
+    function ok() { msg.textContent = '복사했어요. 수업 일지나 문자에 붙여 넣어 주세요.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, function () { msg.textContent = '복사가 안 됐어요. 인쇄하기를 써 주세요.'; });
+    else msg.textContent = '복사가 안 됐어요. 인쇄하기를 써 주세요.';
+  });
+  document.getElementById('today-print').addEventListener('click', function () {
+    document.body.classList.add('print-today');
+    window.print();
+  });
+  window.addEventListener('afterprint', function () { document.body.classList.remove('print-today'); });
 })();
 </script>
 </body>

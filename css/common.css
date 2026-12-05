@@ -521,3 +521,37 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 520px) { .guide-head .mode-badge { display: none; } }
 .set-pair { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .guide-head .quit, .step-count { white-space: nowrap; }
+
+/* ---------- 키보드: '바로 누를 곳으로' 건너뛰기 링크 (Tab 첫 순서, 초점이 오면 보임) ---------- */
+.skip-link {
+  position: absolute; left: 12px; top: 8px; z-index: 200;
+  transform: translateY(-160%);
+  background: var(--primary); color: #fff; font-size: 1.05rem; font-weight: 700;
+  padding: 14px 18px; border-radius: var(--radius-s); text-decoration: none;
+}
+.skip-link:focus, .skip-link:focus-visible { transform: none; }
+
+/* ---------- 폰 가로 화면(높이 500px 이하): 안내 칸을 왼쪽 세로 띠로 ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  .topbar { padding: 4px 10px; gap: 6px; }
+  .topbar h1 { flex-basis: auto; font-size: 17px; }
+  .layout {
+    grid-template-columns: minmax(210px, 36%) minmax(0, 1fr);
+    gap: 10px; padding: 8px 10px; align-items: start; max-width: none;
+  }
+  .guide {
+    position: sticky; top: 6px; z-index: 20;
+    display: block; max-height: calc(100vh - 12px); overflow-y: auto;
+    padding: 8px 10px; border-left-width: 4px;
+  }
+  .guide-head { flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .guide-head .mode-badge { display: none; }
+  .progress { height: 10px; margin-bottom: 6px; }
+  .say { font-size: 1rem; line-height: 1.45; min-height: 0; }
+  .say-sub, .mission { font-size: 1rem; }
+  .guide-actions { flex-direction: row; flex-wrap: wrap; margin-top: 6px; }
+  .device { padding: 8px 8px 18px; border-radius: 20px; }
+  .device.phone { padding: 12px 8px 18px; border-radius: 24px; max-width: none; }
+  .screen { min-height: calc(100vh - 40px); border-radius: 12px; }
+  .practice-banner { font-size: 1rem; }
+}
