@@ -48,12 +48,16 @@
   table { width: 100%; border-collapse: collapse; font-size: 11.5pt; }
   th, td { border: 1px solid var(--line); padding: 2mm; text-align: left; vertical-align: middle; }
   th { background: var(--soft); white-space: nowrap; }
-  td.num { text-align: right; white-space: nowrap; }
+  td.num { text-align: right; }
+  .discount { display: flex; align-items: center; gap: 2mm; margin: 2mm 0 1.5mm; font-size: 11.5pt; font-weight: 700; cursor: pointer; }
+  .discount input { width: 6mm; height: 6mm; min-height: 0; flex: none; }
+  .discount[hidden] { display: none; }
   .period { display: flex; gap: 2mm; }
   .period input { width: 16mm; }
   .period select { width: auto; }
   .qty input { width: 18mm; text-align: right; }
   .includes { margin: 1mm 0 0; padding-left: 5mm; font-size: 11pt; }
+  .includes li { white-space: pre-line; }
   .total { font-size: 13pt; font-weight: 800; }
   .note { font-size: 10pt; color: #2b3647; margin: 0; }
   .vat, .proof { font-size: 11pt; color: #111; margin: 0 0 1.5mm; }
@@ -66,7 +70,9 @@
     input, select, textarea, table, .supplier p, .head .date { font-size: 16px; }
     .head h1 { font-size: 24px; letter-spacing: .1em; }
     th, td { padding: 6px; }
-    .note, .includes, .sign, .vat, .proof { font-size: 16px; }
+    .note, .includes, .sign, .vat, .proof, .discount { font-size: 16px; }
+    .discount { min-height: 48px; }
+    .discount input { width: 24px; height: 24px; }
     /* 폰: 표를 한 줄씩 세로로 */
     table thead { display: none; }
     table, tbody, tr, td { display: block; width: 100%; }
@@ -127,8 +133,10 @@
         <td class="num total" id="amount" data-label="금액">협의</td>
       </tr></tbody>
     </table>
+    <label class="discount" id="discount-box" hidden><input type="checkbox" id="discount"> <span id="discount-label">첫 해 할인 적용</span></label>
     <p class="vat" id="vat">위 금액은 <b>부가가치세 포함 금액</b>이에요.</p>
     <p class="proof"><b>증빙</b> <span id="receipt">지출증빙용 현금영수증 발급</span></p>
+    <p class="proof"><b>견적 유효기간</b> 작성일로부터 30일</p>
     <p class="note">수량은 이용할 기관(반) 수예요. 단가가 정해지지 않은 항목은 ‘협의’로 나와요.</p>
     <ul class="includes" id="includes"></ul>
   </section>
@@ -142,7 +150,7 @@
   <div class="sign"><span id="sign-to">기관 확인</span><span id="sign-from">공급자 확인</span></div>
 </main>
 
-<script src="js/site-config.js?v=20261214"></script>
+<script src="js/site-config.js?v=20261214b"></script>
 <script>
 (function () {
   const S = window.DP_SITE || {};
@@ -153,42 +161,61 @@
   document.getElementById('date').value = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   // 공급자: site-config 에 채운 칸만
   // 비어 있는 칸(예: 사업자등록번호)은 그 줄을 통째로 숨긴다
-  const rows = [['상호', S.owner], ['사업자등록번호', S.bizNumber], ['이메일', S.email], ['전화', S.phone], ['서비스', S.name || '디지털 연습장'], ['주소', S.publicUrl]];
+  const rows = [['상호', S.owner], ['대표자', S.ceo], ['사업자등록번호', S.bizNumber], ['이메일', S.email], ['전화', S.phone], ['서비스', S.name || '디지털 연습장'], ['누리집', S.publicUrl]];
   document.getElementById('supplier').innerHTML = rows.filter(function (r) { return r[1]; }).map(function (r) { return '<p><b>' + esc(r[0]) + '</b> ' + esc(r[1]) + '</p>'; }).join('');
   // 증빙: site-config 의 receiptType ('현금영수증' 기본 / '세금계산서')
   document.getElementById('receipt').textContent = S.receiptType === '세금계산서' ? '세금계산서 발급' : '지출증빙용 현금영수증 발급';
   // 이용 방식: site-config 의 plans
   const sel = document.getElementById('plan');
   sel.innerHTML = plans.map(function (p, i) { return '<option value="' + i + '"' + (p.best ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('');
-  // 단가: '300,000' / '300,000원' 처럼 숫자면 계산, '무료'는 0원, 비었거나 다른 말이면 '협의'
+  // 단가: '198,000원' 처럼 숫자면 계산, '무료'는 0원, '500,000원부터'는 '500,000원~ (협의)', 비었거나 다른 말이면 '협의'
+  function numOf(t) { const m = String(t || '').replace(/\s/g, '').match(/^([\d,]+)원?$/); return m ? Number(m[1].replace(/,/g, '')) : null; }
   function priceOf(p) {
     const t = String(p.price || '').trim();
     if (!t) return null;
     if (t === '무료') return 0;
-    const m = t.replace(/\s/g, '').match(/^([\d,]+)원?$/);
-    return m ? Number(m[1].replace(/,/g, '')) : t;
+    const n = numOf(t);
+    if (n != null) return n;
+    const from = t.replace(/\s/g, '').match(/^([\d,]+)원?부터$/);
+    return from ? { from: from[1] } : t;
   }
   function won(n) { return n.toLocaleString('ko-KR') + '원'; }
+  const disc = document.getElementById('discount');
   function update() {
     const p = plans[Number(sel.value)] || {};
     const price = priceOf(p);
+    const first = numOf(p.firstYear);
+    const box = document.getElementById('discount-box');
+    box.hidden = first == null || typeof price !== 'number';
+    if (box.hidden) disc.checked = false;
+    document.getElementById('discount-label').textContent = '첫 해 할인 적용' + (first != null ? '(' + won(first) + ')' : '');
     const qty = Math.max(1, Number(document.getElementById('qty').value) || 1);
     const n = Math.max(1, Number(document.getElementById('period').value) || 1);
     const unit = document.getElementById('period-unit').value;
-    document.getElementById('unit-price').textContent = price == null ? '협의' : typeof price === 'number' ? won(price) + (p.unit ? ' ' + p.unit : '') : price + (p.unit ? ' ' + p.unit : '');
+    const unitText = p.unit ? ' ' + p.unit : '';
+    let priceText;
+    if (price == null) priceText = '협의';
+    else if (typeof price === 'number') priceText = disc.checked ? '첫해 ' + won(first) + ', 이후 ' + won(price) + unitText : won(price) + unitText;
+    else if (price.from) priceText = price.from + '원~ (협의)' + unitText;
+    else priceText = price + unitText;
+    document.getElementById('unit-price').textContent = priceText;
     let amount = '협의';
     if (price === 0) amount = '0원';
     else if (typeof price === 'number') {
-      // 요금 단위(/ 년, / 월)와 기간을 맞춰 곱한다. 단위가 없으면 단가 × 수량
-      const u = String(p.unit || '').replace(/[\s/]/g, '');
+      // 요금 단위('/ 년 (부가세 포함)', '/ 월')와 기간을 맞춰 곱한다. 단위가 없으면 단가 × 수량
+      const u = String(p.unit || '');
       const months = unit === '년' ? n * 12 : n;
-      const times = u === '년' ? months / 12 : u === '월' || u === '개월' ? months : 1;
-      amount = Number.isInteger(times) ? won(price * qty * times) : '협의';
+      const times = /년/.test(u) ? months / 12 : /월/.test(u) ? months : 1;
+      if (Number.isInteger(times)) {
+        // 첫 해 할인: 첫 1년(1회)만 할인 단가, 나머지는 정가
+        const each = disc.checked && first != null ? first + price * (times - 1) : price * times;
+        amount = won(each * qty);
+      }
     }
     document.getElementById('amount').textContent = amount;
     document.getElementById('includes').innerHTML = (p.items || []).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + (p.note ? '<li>' + esc(p.note) + '</li>' : '');
   }
-  ['plan', 'qty', 'period', 'period-unit'].forEach(function (id) { document.getElementById(id).addEventListener('input', update); document.getElementById(id).addEventListener('change', update); });
+  ['plan', 'qty', 'period', 'period-unit', 'discount'].forEach(function (id) { document.getElementById(id).addEventListener('input', update); document.getElementById(id).addEventListener('change', update); });
   update();
   // 견적서 / 도입 신청서
   function setKind() {
