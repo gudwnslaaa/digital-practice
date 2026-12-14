@@ -156,24 +156,24 @@
 </section>
 </main>
 
-<script src="js/site-config.js?v=20261209"></script>
-<script src="js/qr.js?v=20261209"></script>
-<script src="js/engine.js?v=20261209"></script>
-<script src="js/practices/cafe.js?v=20261209"></script>
-<script src="js/practices/cafe-b.js?v=20261209"></script>
-<script src="js/practices/fastfood.js?v=20261209"></script>
-<script src="js/practices/fastfood-b.js?v=20261209"></script>
-<script src="js/practices/train.js?v=20261209"></script>
-<script src="js/practices/subway.js?v=20261209"></script>
-<script src="js/practices/train-b.js?v=20261209"></script>
-<script src="js/practices/hospital.js?v=20261209"></script>
-<script src="js/practices/atm.js?v=20261209"></script>
-<script src="js/practices/delivery.js?v=20261209"></script>
-<script src="js/practices/cinema.js?v=20261209"></script>
-<script src="js/practices/civil.js?v=20261209"></script>
-<script src="js/practices/smishing.js?v=20261209"></script>
-<script src="js/practices/mart.js?v=20261209"></script>
-<script src="js/practices/hospay.js?v=20261209"></script>
+<script src="js/site-config.js?v=20261214"></script>
+<script src="js/qr.js?v=20261214"></script>
+<script src="js/engine.js?v=20261214"></script>
+<script src="js/practices/cafe.js?v=20261214"></script>
+<script src="js/practices/cafe-b.js?v=20261214"></script>
+<script src="js/practices/fastfood.js?v=20261214"></script>
+<script src="js/practices/fastfood-b.js?v=20261214"></script>
+<script src="js/practices/train.js?v=20261214"></script>
+<script src="js/practices/subway.js?v=20261214"></script>
+<script src="js/practices/train-b.js?v=20261214"></script>
+<script src="js/practices/hospital.js?v=20261214"></script>
+<script src="js/practices/atm.js?v=20261214"></script>
+<script src="js/practices/delivery.js?v=20261214"></script>
+<script src="js/practices/cinema.js?v=20261214"></script>
+<script src="js/practices/civil.js?v=20261214"></script>
+<script src="js/practices/smishing.js?v=20261214"></script>
+<script src="js/practices/mart.js?v=20261214"></script>
+<script src="js/practices/hospay.js?v=20261214"></script>
 <script>
 (function () {
   const esc = DP.ui.esc, S = DP.site || {};
@@ -221,7 +221,7 @@
   document.getElementById('contact').innerHTML = rows.join('');
   if (window.DPQR) document.getElementById('qr').innerHTML = DPQR.svg(url, { size: 160 }) + '<small>휴대폰 카메라로 비추면 열려요</small>';
 
-  const foot = (S.name || '디지털 연습장') + ' · 화면 속 가게·기관 이름은 모두 가상이에요 · 실제 주문·결제·송금은 되지 않아요';
+  const foot = (S.name || '디지털 연습장') + (S.owner ? ' · ' + S.owner : '') + ' · 화면 속 가게·기관 이름은 모두 가상이에요 · 실제 주문·결제·송금은 되지 않아요';
   document.getElementById('foot1').textContent = foot;
   document.getElementById('foot2').textContent = foot;
 

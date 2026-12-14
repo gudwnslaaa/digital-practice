@@ -7,12 +7,15 @@ window.DP_SITE = {
   publicUrl: 'https://gudwnslaaa.github.io/digital-practice/', // 공개 주소 (QR·공유에 쓰여요)
 
   // 운영자·문의처 (사업자등록 후 채우세요. 빈칸이면 숨겨져요)
-  owner: '',            // 예: '○○디자인 (대표 홍길동)'
-  bizNumber: '',        // 예: '000-00-00000'
+  owner: '이지인사이트(easyinsight)',
+  bizNumber: '',        // 예: '000-00-00000' (비어 있으면 견적서·꼬리말에서 숨겨져요)
   email: 'gudwnslaaa@naver.com', // 문의 이메일
   phone: '',            // 예: '010-0000-0000'
   kakao: '',            // 카카오톡 채널·오픈채팅 주소, 예: 'https://open.kakao.com/o/xxxx'
   formUrl: '',          // 구글 설문 등 도입 문의 양식 주소
+
+  // 견적서의 증빙 방법: '현금영수증' 이면 '지출증빙용 현금영수증 발급', '세금계산서' 면 '세금계산서 발급'으로 나와요.
+  receiptType: '현금영수증',
 
   // 익명 방문 통계 (선택): Cloudflare Web Analytics 의 토큰(공개돼도 되는 값)을 넣으면 그때만 켜져요.
   // 비워 두면 아무것도 불러오지 않아요. 켜면 이용 안내(terms.html) 문구도 '쿠키 없는 익명 방문 통계만 써요'로 바뀌어요.

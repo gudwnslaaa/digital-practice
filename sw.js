@@ -2,7 +2,7 @@
  * 처음 열 때 모든 파일을 기기에 담아 두고, 인터넷이 되면 늘 새 파일을 받아 온다(새 내용이 바로 보이게).
  * 인터넷이 안 되면 담아 둔 파일로 연다. FILES 는 node tools/build-guides.js 가 자동으로 맞추고, VERSION 은 올릴 때마다 손으로 바꾼다.
  */
-const VERSION = 'dp-2026-12-09';
+const VERSION = 'dp-2026-12-14';
 // files:start (tools/build-guides.js 가 만듦)
 const FILES = [
   './', '404.html', 'brochure.html', 'certificate.html',
